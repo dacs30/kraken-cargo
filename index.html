@@ -3,139 +3,135 @@
 <title>Kraken Cargo</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="An online word-signal party game for two crews. Give one-word clues, find your crates, don't wake the kraken.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&family=Saira+Stencil+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gravitas+One&family=Reenie+Beanie&family=Sofia+Sans+Extra+Condensed:wght@700;800&family=Sofia+Sans:wght@400;600;700&display=swap">
 <style>
-:root{color-scheme:dark;--sea:#0a4148;--deep:#052b32;--foam:#e9f6ee;--M:#ffb627;--P:#b84a9f;--wood:#d9a66c;--ink:#2a1608;--coral:#ff6f59;--out:cubic-bezier(.2,.9,.3,1.2)}
+/* Smugglers' paperwork: pink customs form, one dark ink, two crew inks, blue biro. No radii, shadows or gradients. */
+:root{color-scheme:light;--paper:#f6b3a5;--slip:#fff8f2;--ink:#1b1747;--M:#ffb000;--P:#8f1d70;--biro:#2436d9;--cond:"Sofia Sans Extra Condensed","Arial Narrow",sans-serif;--fat:"Gravitas One","Abril Fatface",Georgia,serif;--pen:"Reenie Beanie","Bradley Hand",cursive}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html{background:var(--deep)}body{margin:0;min-height:100vh;background:linear-gradient(#0d5159,var(--deep)) fixed;color:var(--foam);font:16px/1.5 Barlow,Arial,sans-serif;overflow-x:clip}
-h1,.logo{font-family:"Saira Stencil One",Impact,sans-serif;font-weight:400;line-height:1;margin:0}
-h1{font-size:clamp(42px,7vw,76px);margin-bottom:14px}
-h2{font:700 24px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin:0}
-p{margin:0 0 14px;max-width:62ch}
-button,input,select{font:600 16px Barlow,Arial,sans-serif;min-height:44px;border-radius:6px;border:0;padding:8px 16px}
-button{background:var(--coral);color:#2b0903;cursor:pointer;transition:transform .15s,background .15s}
-button:not(:disabled):hover{transform:translateY(-2px)}button:not(:disabled):active{transform:translateY(1px)}
-button.q{background:#ffffff1c;color:var(--foam)}button.q:hover{background:#ffffff30}
-button:disabled{opacity:.45;cursor:default}
-input,select{background:var(--foam);color:#06262b;width:100%}
-:focus-visible{outline:3px solid #fff;outline-offset:2px}
-label{display:block;font-weight:600;margin-bottom:12px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row input{flex:1 1 130px}
-/* landing */
-#home{min-height:100vh;display:flex;flex-direction:column;background:var(--deep)}
-#home>svg{display:block;width:100%;flex:1 1 300px;height:46vh;min-height:250px}
-.dock{padding:28px 16px 40px}
-.in{max-width:1000px;margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px 56px;align-items:center}
-/* sea behind the table */
-#glow,#surf{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-#glow::before,#glow::after{content:"";position:absolute;inset:0;opacity:0;transition:opacity .9s;background:radial-gradient(ellipse 80% 55% at 0 0,#ffb62766,#0000)}
-#glow::after{background:radial-gradient(ellipse 80% 55% at 100% 0,#b84a9f99,#0000)}
-#glow.M::before,#glow.P::after{opacity:1}
-#surf{top:auto;height:150px}#surf svg{position:absolute;bottom:0;left:0;width:200%;height:100%}
-/* table */
-#game{max-width:1320px;margin:auto;padding:12px 16px 60px}
-header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:14px}
-.logo{font-size:26px;margin-right:auto}
-#code{font:700 20px "Barlow Condensed",sans-serif;letter-spacing:.06em}
-.play{display:grid;grid-template-columns:215px minmax(0,1fr) 215px;grid-template-areas:"m b p";gap:16px;align-items:start}
+body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);font:17px/1.45 "Sofia Sans",Arial,sans-serif;overflow-x:clip}
+h1,.logo{font-family:var(--fat);font-weight:400;margin:0;line-height:.92}
+h2{font:800 30px/1 var(--cond);margin:0}
+p{margin:0 0 14px;max-width:58ch}
+button,input,select,textarea{font:700 17px "Sofia Sans",Arial,sans-serif;min-height:44px;border-radius:0;border:2px solid var(--ink);padding:8px 14px;color:var(--ink)}
+button{background:var(--ink);color:var(--slip);cursor:pointer}
+button:not(:disabled):hover{background:var(--slip);color:var(--ink)}button:not(:disabled):active{transform:translate(2px,2px)}
+button.q{background:none;color:var(--ink)}button.q:hover{background:var(--ink)!important;color:var(--slip)!important}
+button:disabled{opacity:.4;cursor:default}
+input,select,textarea{background:var(--slip);width:100%}
+:focus-visible{outline:3px solid var(--biro);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row input{flex:1 1 120px}
+/* cover */
+#home{position:relative;min-height:100vh;overflow:hidden;padding:clamp(20px,4vw,56px)}
+#beast{position:absolute;inset:0;width:100%;height:100%}
+.poster{position:relative;max-width:430px}
+#home h1{font-size:clamp(58px,10.5vw,138px);margin-bottom:22px;width:max-content}
+.poster>p{font-weight:600;font-size:18px}
+.slip{background:var(--slip);border:2px solid var(--ink);outline:2px dashed var(--ink);outline-offset:5px;margin:26px 5px 0}
+.slip label,.slip>div{display:block;padding:12px 14px;border-bottom:2px solid var(--ink);font-weight:700}
+.slip>div:last-of-type{border:0}#name{border:0;padding:0;margin-top:6px;-webkit-text-stroke:.5px;font:40px/1 var(--pen);color:var(--biro);background:none}
+.slip p{margin:0 0 8px}#err{padding:0 14px;color:#a3123a;font-weight:700}#err:not(:empty){padding-bottom:12px}
+/* form */
+#game{max-width:1280px;margin:auto;padding:14px 18px 50px}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-bottom:12px;border-bottom:6px double var(--ink);margin-bottom:16px}
+.logo{font-size:30px;margin-right:auto}#code{font:800 26px/1 var(--cond);margin-right:6px}.c i,.who>span{-webkit-text-stroke:.5px}
+.play{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-areas:"b m" "b p";grid-template-rows:auto 1fr;gap:18px 26px;align-items:start}
 #tM{grid-area:m}#tP{grid-area:p}#mid{grid-area:b}
-#bar{position:relative;overflow:hidden;padding:12px 18px 14px;border-radius:8px;background:var(--deep);margin-bottom:14px;transition:background .5s,color .5s;min-height:88px}
-#bar.M{background:var(--M);color:var(--ink)}#bar.P{background:var(--P);color:#fff}
-#who{font-weight:600}#say{font:700 clamp(24px,3.6vw,38px)/1.1 "Barlow Condensed","Arial Narrow",sans-serif;overflow-wrap:anywhere}
-#bar .row{margin-top:10px}#bar .row:not(:has(>:not([hidden]))){display:none}
-#bar button{background:#1c0d05;color:#fff}#pass{margin-left:auto}
+#bar{padding:12px 16px 14px;border:2px solid var(--ink);border-bottom:0;background-color:var(--slip);min-height:104px}
+#bar.M{background-color:var(--M)}#bar.P{background-color:var(--P);color:#fff}
+#who{font-weight:600}#say{font:800 clamp(30px,5vw,58px)/.95 var(--cond);overflow-wrap:anywhere;margin-top:3px}
+#bar .row{margin-top:10px}#bar .row:not(:has(>:not([hidden]))){display:none}#pass{margin-left:auto}
+#bar.P button{border-color:#fff}
 #clue{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}#clue input{flex:3 1 150px;width:auto}#clue select{flex:1 1 90px;width:auto}
-#board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(4px,.9vw,10px);perspective:900px}
-.c{position:relative;padding:0 3px;min-height:clamp(62px,9.4vw,108px);border-radius:4px;color:var(--ink);font:700 clamp(13px,1.75vw,23px)/1.05 "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;--edge:#8d5a2b;--face:var(--wood);
-background:radial-gradient(circle at 7px 7px,#5d3515 1.6px,#0000 2.2px),radial-gradient(circle at calc(100% - 7px) 7px,#5d3515 1.6px,#0000 2.2px),radial-gradient(circle at 7px calc(100% - 7px),#5d3515 1.6px,#0000 2.2px),radial-gradient(circle at calc(100% - 7px) calc(100% - 7px),#5d3515 1.6px,#0000 2.2px),linear-gradient(#0000 32%,#6b3e1a66 32% 33.5%,#fff3 33.5% 35%,#0000 35% 65%,#6b3e1a66 65% 66.5%,#fff3 66.5% 68%,#0000 68%),linear-gradient(#e8bb84,#c98f52);
-box-shadow:inset 0 0 0 1px #f6d7ab,inset 0 -3px 0 #a56d36,0 5px 0 #5d3515,0 10px 12px #0005}
-.c:disabled{opacity:1}.c:not(:disabled):hover{transform:translateY(-5px)}
-.c>span{position:relative}
-.c svg{position:absolute;right:6px;top:6px;width:clamp(12px,1.6vw,20px);aspect-ratio:1}
-.c.M,.c.P,.c.N,.c.K{background:var(--face);box-shadow:inset 0 0 0 3px var(--edge),0 5px 0 #03191d}
-.c.M{--face:linear-gradient(#ffc957,#f7a80c);--edge:#d98a00}
-.c.P{--face:linear-gradient(#c65bad,#9c3585);--edge:#7a2468;color:#fff}
-.c.N{--face:linear-gradient(#cbd9d2,#a9bab2);--edge:#8b9f96}
-.c.K{--face:linear-gradient(#1b222c,#05070a);--edge:var(--coral);color:#fff}
-.c.open{transform:translateY(5px);box-shadow:inset 0 0 0 3px var(--edge)}
-.captain .c.open{opacity:.36}.captain .c.open>span{text-decoration:line-through}
-.c.mine{outline:4px solid #fff;outline-offset:1px;transform:translateY(-5px)}
-.c i{position:absolute;left:4px;right:4px;bottom:5px;font:600 13px/1.1 Barlow,sans-serif;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.crew{--t:var(--foam);border-radius:8px;padding:14px;background:#04262ce6;border-top:6px solid var(--t);transition:box-shadow .4s}
-.crew.on{box-shadow:0 0 0 2px var(--t)}
-.crew h2 b{float:right}.pips{display:flex;gap:4px;margin:10px 0 12px}.pips u{flex:1;height:10px;border-radius:2px;background:#ffffff26;transition:background .5s}.pips u.y{background:var(--t)}
-.crew ul{list-style:none;margin:0 0 8px;padding:0}.crew li{overflow-wrap:anywhere}
-.who{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:5px 0}.who>span{flex:1 1 80px;line-height:1.2}.who small{display:block;font-size:13px}
-.who em{flex:none;width:32px;height:32px;border-radius:50%;background:var(--t);color:var(--tx,#06262b);display:grid;place-items:center;font:700 17px "Barlow Condensed",sans-serif}
-.who em svg{width:20px;height:20px}.off{opacity:.5}
-.crew button{padding:6px 12px;font-size:15px}.crew .who button{flex:0 1 auto}
-#more{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:20px}
-#log{max-height:220px;overflow:auto;font-size:15px;margin-top:8px!important}
-#net{background:var(--coral);color:#2b0903;padding:8px 16px;text-align:center;font-weight:600}
-summary{cursor:pointer;min-height:44px;font-weight:600;padding-top:10px}
-textarea{width:100%;min-height:90px;border-radius:6px;padding:10px;font:16px Barlow,sans-serif;background:var(--foam);color:#06262b}
+/* one perforated sheet of tickets */
+#board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:2px solid var(--ink);background:var(--slip)}
+#board:empty{height:min(46vw,440px);background:repeating-linear-gradient(#0000 0 38px,#1b174740 38px 39px) var(--slip)}
+.c{position:relative;padding:0 2px;min-height:clamp(66px,9.6vw,116px);border:0;border-right:2px dashed #1b174780;border-bottom:2px dashed #1b174780;background:var(--slip);color:var(--ink);font:800 clamp(16px,2.35vw,31px)/1 var(--cond);transform:none!important}
+.c:nth-child(5n){border-right:0}.c:nth-child(n+21){border-bottom:0}
+.c:disabled{opacity:1}.c:not(:disabled):hover{background:#ffe3da;color:var(--ink)}
+.c>small{position:absolute;left:6px;top:5px;font:600 13px/1 "Sofia Sans",sans-serif;opacity:.7}
+.c>span{position:relative;display:inline-block}
+.c.M{background:var(--M)}.c.P{background:var(--P);color:#fff}.c.K{background:var(--ink);color:var(--paper)}
+.c.N{background:repeating-linear-gradient(135deg,#1b174726 0 2px,#0000 2px 9px) var(--slip)}
+.c.open>span{top:-.62em;opacity:.75}
+.c b{position:absolute;z-index:1;left:50%;top:68%;translate:-50% -50%;rotate:var(--a);padding:3px 7px 2px;border:3px solid;font:800 clamp(14px,1.9vw,25px)/1 var(--cond);white-space:nowrap;
+-webkit-mask:radial-gradient(circle at 30% 40%,#0000 1px,#000 1.7px) 0 0/13px 11px;mask:radial-gradient(circle at 30% 40%,#0000 1px,#000 1.7px) 0 0/13px 11px}
+.c b:empty{display:none}
+.captain .c.open{background:var(--slip);color:var(--ink)}.captain .c.open.P b{color:var(--P)}.captain .c.open.M b{color:#a35f00}
+.captain .c.open>span{opacity:.45}
+/* right or wrong */
+.c.pop{z-index:3}.c em{position:absolute;z-index:2;inset:-28%;color:var(--biro);pointer-events:none}.c em svg{width:100%;height:100%;overflow:visible}
+.c em path{fill:none;stroke:currentColor;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1}.c em .ray{stroke-width:4;stroke:var(--ink)}
+.c.wrong em{color:#e0142f}.c.P em{color:#fff}.captain .c.open.right em{color:var(--biro)}.captain .c.open.wrong em{color:#e0142f}
+#mid{position:relative}#verdict{position:absolute;z-index:5;top:12px;left:12px;right:12px;min-height:80px;display:grid;place-items:center;text-align:center;padding:8px 14px;background:var(--slip);color:var(--ink);border:3px solid var(--ink);font:800 clamp(27px,4.4vw,50px)/1 var(--cond);pointer-events:none}
+#verdict.wrong{background:#e0142f;color:#fff}
+/* biro */
+.c i{position:absolute;left:3px;right:3px;bottom:1px;font:clamp(19px,2vw,26px)/1 var(--pen);color:var(--biro);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c.P i,.c.K i{color:#fff}
+.c.mine>span::after{content:"";position:absolute;inset:-7px -9px;border:3px solid var(--biro);border-radius:52% 46% 55% 43%/60% 48% 58% 50%;rotate:-4deg}
+/* crew lists */
+.crew{--t:var(--ink)}
+.crew h2{display:flex;justify-content:space-between;align-items:baseline;padding:8px 12px 6px;background:var(--t);color:var(--tx,var(--ink));border:2px solid var(--ink)}
+.crew h2 b{font-size:22px}
+#log,.crew ul{list-style:none;margin:0;padding:0}.crew li{overflow-wrap:anywhere}
+.tally{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;border-bottom:1px solid var(--ink);padding:4px 2px;font-weight:600}.tally svg{height:28px;flex:none}
+.who{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;border-bottom:1px solid var(--ink);padding:4px 2px;min-height:44px}
+.who>span{flex:1 1 90px;font:31px/1 var(--pen);color:var(--biro)}
+.who small{font:700 14px/1.2 "Sofia Sans",sans-serif;color:var(--ink);display:inline-block}
+.who .cap{border:2px solid;padding:1px 5px;rotate:-4deg}
+.off{opacity:.55}.crew button{padding:4px 10px;font-size:15px}.crew>button{margin-top:10px}
+#more{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:26px;margin-top:22px}
+#log{max-height:230px;overflow:auto;font-size:16px}#log li{border-bottom:1px dotted var(--ink);padding:4px 2px}
+#more .crew h2{background:none;border-width:0 0 2px;padding-inline:2px}
+#net{background:var(--ink);color:var(--slip);padding:8px 16px;text-align:center;font-weight:600}
+summary{cursor:pointer;min-height:44px;font:800 24px/1.2 var(--cond);padding-top:10px;border-bottom:2px solid var(--ink);margin-bottom:10px}
+textarea{min-height:90px;margin-top:8px}
 /* end of round */
 #show{position:fixed;inset:0;z-index:9;pointer-events:none;overflow:hidden;display:grid;place-items:center;text-align:center}
-#show h1{position:relative;z-index:1;padding:24px 20px;width:100%;background:var(--t);color:var(--tx);font-size:clamp(38px,8vw,92px);margin:0}
-#show svg{position:absolute;bottom:-20px;left:0;width:100%;height:85%}#show s{position:absolute;top:-24px;width:12px;height:18px}
-@media(max-width:1000px){.play{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"b b" "m p"}.picking{grid-template-areas:"m p" "b b"}.c{min-height:clamp(62px,13vw,108px);font-size:clamp(13px,2.4vw,23px)}}
-@media(max-width:600px){#game{padding-inline:8px}.play{gap:10px}.crew{padding:10px}.crew h2{font-size:20px}#more{grid-template-columns:minmax(0,1fr)}.logo{flex-basis:100%}header{gap:8px}header button{padding:8px 12px}.c{padding:0}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}#show{display:none}}
+#show h1{position:relative;background:var(--t);color:var(--tx);font-size:clamp(40px,8.5vw,112px);padding:.3em .45em;border:6px solid var(--ink);outline:6px solid var(--t);rotate:-7deg;max-width:94vw}
+#show.k h1{background:none;border:0;outline:0;rotate:none;align-self:end;margin-bottom:9vh}
+#show .ink{position:absolute;inset:auto 0 0;height:36vh;background:var(--ink)}#show svg{position:absolute;inset:0;width:100%;height:100%}
+@media(max-width:900px){.play{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"b b" "m p";gap:18px 14px}.play.picking{grid-template-areas:"m p" "b b";grid-template-rows:auto}.c{min-height:clamp(66px,13vw,116px);font-size:clamp(16px,3.4vw,31px)}.c b{font-size:clamp(14px,2.7vw,25px)}#more{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){#home{padding-bottom:330px}#home h1{font-size:clamp(46px,16.6vw,110px)}.poster{max-width:none}}
+@media(max-width:600px){#game{padding-inline:8px}header{gap:6px}header button{padding:8px 9px;font-size:16px}#code{font-size:24px;margin:0}.logo{flex-basis:100%}.c{padding:0}.c>small{left:3px;top:3px}.c b{padding:2px 3px 1px;border-width:2px}.crew h2{font-size:26px;padding-inline:8px}.crew h2 b{font-size:19px}.tally{flex-wrap:wrap}.who>span{font-size:28px}}
+@media(prefers-reduced-motion:reduce){#show{display:none}}
 @media(prefers-reduced-motion:no-preference){
-.wave{animation:drift 16s linear infinite}.wave.b{animation-duration:25s;animation-direction:reverse}
-.bob{animation:bob 5s ease-in-out infinite alternate}.sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 4s ease-in-out infinite alternate}.sway.r{animation-duration:5.3s;animation-direction:alternate-reverse}
-.beam{transform-origin:970px 104px;animation:beam 7s ease-in-out infinite alternate}.eye{transform-box:fill-box;transform-origin:center;animation:blink 6s infinite}.star{animation:star 3s ease-in-out infinite alternate}
-.dock h1,.dock p,#enter{animation:rise .7s both var(--out)}.dock p{animation-delay:.12s}#enter{animation-delay:.2s}
-.dealt .c{animation:drop .55s calc(var(--i)*28ms) both var(--out)}
-.c{transition:transform .18s var(--out),opacity .4s}
-.c.pop{animation:thud .5s}.c.pop::before{content:"";position:absolute;inset:0;z-index:2;border-radius:4px;background:linear-gradient(#0000 32%,#6b3e1a 32% 34%,#0000 34% 65%,#6b3e1a 65% 67%,#0000 67%),linear-gradient(#e8bb84,#c98f52);animation:lid .75s both cubic-bezier(.3,.1,.6,1)}
-.c.pop svg{animation:badge .6s .25s both var(--out)}
-.swap{animation:swap .45s both var(--out)}.crew.on{animation:pulse 2.4s ease-in-out infinite}
-.hat{animation:badge .5s both var(--out)}#open{animation:badge .3s both var(--out)}
-.shake{animation:shake .7s}
-#show{animation:gone 3.6s both}#show h1{animation:slam .55s both var(--out)}#show path{animation:reach 3.4s both ease-in-out}#show s{animation:fall 2.8s both linear}}
-@keyframes drift{to{transform:translateX(-50%)}}@keyframes bob{from{transform:translateY(-6px)}to{transform:translateY(9px)}}@keyframes sway{from{transform:rotate(-6deg)}to{transform:rotate(7deg)}}
-@keyframes beam{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}@keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.08)}}@keyframes star{from{opacity:.25}}
-@keyframes rise{from{opacity:0;transform:translateY(24px)}}@keyframes drop{from{opacity:0;transform:translateY(-70px) rotate(5deg)}}
-@keyframes lid{30%{transform:translateY(-14px) rotate(-7deg);opacity:1}to{transform:translate(50px,-130px) rotate(75deg);opacity:0}}
-@keyframes thud{0%{transform:scale(1)}30%{transform:scale(1.09)}to{transform:translateY(5px)}}@keyframes badge{from{transform:scale(0) rotate(-60deg)}}
-@keyframes swap{from{opacity:0;transform:translateX(-26px)}}@keyframes pulse{50%{box-shadow:0 0 0 5px var(--t)}}
-@keyframes shake{20%{transform:translate(-9px,4px)}40%{transform:translate(8px,-5px)}60%{transform:translate(-6px,-3px)}80%{transform:translate(4px,3px)}}
-@keyframes gone{0%,82%{opacity:1}to{opacity:0}}@keyframes slam{from{transform:scale(1.8);opacity:0}}@keyframes reach{0%,100%{transform:translateY(110%)}28%,75%{transform:none}}@keyframes fall{to{transform:translate(var(--x),112vh) rotate(var(--r))}}
+.dealt#board{animation:feed 1s steps(5) both}
+.c.pop b{animation:stamp .38s both cubic-bezier(.5,0,.9,.6)}
+.c.right{animation:hop .55s .34s}.c.wrong{animation:no .55s .34s}
+.c em{animation:gone 1.5s both}.c em path{animation:draw .28s .42s both}.c em path+path{animation-delay:.6s}.c em .ray{animation:ray .5s .36s both!important}
+#board.jolt{animation:jolt .5s .36s}#verdict{animation:slipin .3s .4s both cubic-bezier(.2,.9,.3,1.3)}#verdict.wrong{animation:slipin .3s .4s both,no .5s .7s}
+.type{animation:type .5s steps(14) both}
+.c.mine>span::after{animation:ring .25s both}
+.cap{animation:stamp .35s both}
+.slam{animation:press .35s .3s}
+#show{animation:gone 3.6s both}#show:not(.k) h1{animation:stamp .42s both cubic-bezier(.5,0,.9,.6)}#show .ink{animation:flood 3.6s both}#show.k h1{animation:up .5s .5s both}}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes ray{from{stroke-dashoffset:1}50%{stroke-dashoffset:0;opacity:1}to{stroke-dashoffset:-1;opacity:0}}
+@keyframes hop{30%{translate:0 6px}55%{translate:0 -14px;rotate:2deg}80%{translate:0 3px}}@keyframes no{15%{translate:-9px;rotate:-3deg}35%{translate:9px;rotate:3deg}55%{translate:-6px;rotate:-2deg}75%{translate:4px;rotate:1deg}}
+@keyframes jolt{20%{translate:-10px 5px;rotate:-.8deg}45%{translate:9px -4px;rotate:.7deg}70%{translate:-5px 2px}}@keyframes slipin{from{translate:0 -40px;opacity:0;rotate:-3deg}}
+@keyframes feed{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+@keyframes stamp{from{scale:3.2;opacity:0}60%{opacity:1}to{scale:1}}
+@keyframes press{30%{translate:0 5px}60%{translate:0 -2px}}
+@keyframes type{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes ring{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(-6px)}}
+@keyframes gone{0%,88%{opacity:1}to{opacity:0}}
+@keyframes flood{0%,100%{transform:translateY(100%)}18%,84%{transform:none}}
+@keyframes up{from{opacity:0;translate:0 40px}}
 </style></head><body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<symbol id="M" viewBox="0 0 20 20"><circle cx="10" cy="10" r="5"/><path d="M10 0v4M10 16v4M0 10h4M16 10h4M3 3l3 3M14 14l3 3M17 3l-3 3M6 14l-3 3" stroke="currentColor" stroke-width="2"/></symbol>
-<symbol id="P" viewBox="0 0 20 20"><path d="M10 0l8 10-8 10L2 10z" fill="currentColor"/></symbol>
-<symbol id="N" viewBox="0 0 20 20"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="3"/></symbol>
-<symbol id="K" viewBox="0 0 20 20"><path d="M2 20C2 8 6 1 12 1s7 8 2 9-5-5-2-4M8 20c0-5 3-6 9-5" fill="none" stroke="#ff6f59" stroke-width="3"/></symbol><symbol id="hat" viewBox="0 0 20 20"><path fill="currentColor" d="M1 9c2-5 5-7 9-7s7 2 9 7l-3 2H4zM4 12h12l1 4q-7-3-14 0z"/></symbol></defs></svg>
-<div id="glow"></div><div id="surf" aria-hidden="true"><svg class="wave b" viewBox="0 0 2400 150" preserveAspectRatio="none"><path fill="#0e5d63" opacity=".6" d="M0 50q150-50 300 0t300 0 300 0 300 0 300 0 300 0 300 0 300 0V150H0z"/></svg><svg class="wave" viewBox="0 0 2400 150" preserveAspectRatio="none"><path fill="#04262c" d="M0 95q100-34 200 0t200 0 200 0 200 0 200 0 200 0 200 0 200 0 200 0 200 0 200 0 200 0V150H0z"/></svg></div>
 <div id="net" role="status" hidden></div>
 
-<main id="home">
-<svg viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A kraken lifting a crate out of a moonlit harbour beside a lighthouse">
-<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#123c5a"/><stop offset="1" stop-color="#f28a6a"/></linearGradient><linearGradient id="wa" x2="0" y2="1"><stop stop-color="#1a7a7c"/><stop offset="1" stop-color="#06323a"/></linearGradient></defs>
-<path fill="url(#sky)" d="M0 0h1200v420H0z"/><circle cx="600" cy="205" r="92" fill="#ffe1a6"/>
-<path fill="#a85c70" d="M0 260Q150 170 300 240T620 250T930 225T1200 240V420H0z"/>
-<g fill="#fff3d6"><circle class="star" cx="180" cy="60" r="3"/><circle class="star" style="animation-delay:-1s" cx="330" cy="105" r="2"/><circle class="star" style="animation-delay:-2s" cx="760" cy="45" r="3"/><circle class="star" style="animation-delay:-1.6s" cx="1090" cy="70" r="2.5"/><circle class="star" style="animation-delay:-.6s" cx="455" cy="35" r="2.5"/></g><path class="beam" fill="#ffe9b0" opacity=".45" d="M968 104L560 40v110z"/>
-<path fill="#f7efe0" d="M945 125h50l17 185h-84z"/><path fill="#cdbfb4" d="M975 125h20l17 185h-27z"/><path fill="#ff6f59" d="M939 185h62l5 45h-72z"/><path fill="#06323a" d="M936 118h68v10h-68zM945 85l25-27 25 27z"/><path fill="#ffb627" d="M950 85h40v33h-40z"/>
-<path fill="#3a2440" d="M850 330q40-45 130-35t120 45z"/>
-<path class="wave" fill="url(#wa)" d="M0 305q50-14 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0V470H0z"/>
-<g class="bob"><g fill="none" stroke-linecap="round"><g stroke="#5b1f57"><path stroke-width="40" d="M500 420C480 330 400 300 425 215"/><path stroke-width="24" d="M425 215c12-45 65-42 58-6"/><path stroke-width="44" d="M690 420c0-90 95-110 60-215"/><path stroke-width="24" d="M750 205c-20-50-85-45-72-4"/><path class="sway" stroke-width="28" d="M330 420c0-60-60-60-52-100 6-28 40-22 34 0"/><path class="sway r" stroke-width="28" d="M850 420c0-50 50-40 48-76-2-24-32-20-30-2"/></g>
-<path stroke="#a63d8f" stroke-width="11" d="M487 410C467 330 387 300 413 213M677 410c0-85 90-105 60-200"/><g stroke="#ffb3a0" stroke-width="9" stroke-dasharray="1 24"><path d="M512 410C492 330 412 300 438 218M704 410c0-85 90-110 58-203"/></g></g>
-<g transform="rotate(-7 590 160)"><path fill="#d9a66c" d="M500 95h180v130H500z"/><path fill="#a86f3a" d="M640 95h40v130h-40z"/><path fill="none" stroke="#7b4a22" stroke-width="9" d="M500 95h180v130H500zM500 138h180M500 182h180"/><text x="590" y="173" text-anchor="middle" font-family="Saira Stencil One,Impact" font-size="29" fill="#2a1608">SHHH</text></g>
-<path fill="#5b1f57" d="M500 420c0-85 200-85 200 0v50H500z"/><g class="eye"><ellipse cx="565" cy="393" rx="15" ry="18" fill="#ffe1a6"/><ellipse cx="635" cy="393" rx="15" ry="18" fill="#ffe1a6"/><path fill="#1c0d05" d="M561 380h7v26h-7zM632 380h7v26h-7z"/></g></g>
-</svg>
-<div class="dock"><div class="in"><div><h1>Kraken Cargo</h1><p>Two crews, twenty-five crates, one-word signals. Claim your cargo before your rivals do, and never open the crate with the kraken inside.</p><p>Best with four or more people on a call together.</p></div>
-<form id="enter"><label>Your name<input id="name" maxlength="16" autocomplete="nickname" required></label>
-<button id="create" type="button">Start a new room</button><p style="margin:16px 0 6px">Or join your friends:</p>
-<div class="row"><input id="join" aria-label="Room code" placeholder="Room code" maxlength="9" autocapitalize="characters" autocomplete="off"><button>Join room</button></div><p id="err" role="alert"></p></form></div></div>
+<main id="home"><svg id="beast" aria-hidden="true"></svg><div class="poster"><h1>Kraken<br>Cargo</h1>
+<p>Two crews, twenty-five crates, one-word signals. Claim your cargo before your rivals do, and never open the crate with the kraken inside.</p>
+<form id="enter" class="slip"><label>Signed (your name)<input id="name" maxlength="16" autocomplete="nickname" required></label>
+<div><button id="create" type="button">Start a new room</button></div>
+<div><p>Or join your friends</p><div class="row"><input id="join" aria-label="Room code" placeholder="Room code" maxlength="9" autocapitalize="characters" autocomplete="off"><button>Join room</button></div></div><p id="err" role="alert"></p></form>
+<p style="margin-top:22px">For four or more people, best on a call together.</p></div>
 </main>
 
 <main id="game" hidden>
 <header><div class="logo">Kraken Cargo</div><span>Room <span id="code"></span></span><button id="copy" class="q">Copy invite</button><button id="leave" class="q">Leave</button></header>
 <div class="play" id="play"><section class="crew" id="tM" style="--t:var(--M)"></section>
-<div id="mid"><div id="bar"><div aria-live="polite"><div id="who"></div><div id="say"></div></div>
+<div id="mid"><div id="verdict" role="status" hidden></div><div id="bar"><div aria-live="polite"><div id="who"></div><div id="say"></div></div>
 <form id="clue" hidden><input id="word" aria-label="One-word signal" placeholder="One-word signal" maxlength="24" autocomplete="off"><select id="num" aria-label="Number of crates"></select><button>Send signal</button></form>
 <div class="row"><button id="open" hidden></button><button id="pass" hidden>End our turn</button><button id="deal" hidden></button></div></div>
 <div id="board"></div></div>
@@ -245,20 +241,50 @@ function reveal(i){
  commit(out)}
 let flashT=0,note='';function flash(m){note=m;clearTimeout(flashT);flashT=setTimeout(()=>{note='';draw()},4000);draw()}
 
+/* ---- ink: tapered tentacles grown along a curling spine ---- */
+const calm=matchMedia('(prefers-reduced-motion:reduce)'),INK='#1b1747',f=n=>n.toFixed(1);
+function limb([x,y,a,len,w,k0,k1,ph],t,paper){const n=46,L=[],Q=[],side=Math.sign(k1);let suck='',hatch='';
+ for(let i=0;i<=n;i++){const u=i/n,r=w*Math.pow(1-u,.8)/2+1.5,nx=-Math.sin(a),ny=Math.cos(a);
+  L.push(f(x+nx*r)+' '+f(y+ny*r));Q.unshift(f(x-nx*r)+' '+f(y-ny*r));
+  if(i%2&&u<.95&&r>3){const q=r*.25,cx=x+nx*side*r*.52,cy=y+ny*side*r*.52;suck+=`M${f(cx-q)} ${f(cy)}a${f(q)} ${f(q)} 0 1 0 ${f(2*q)} 0a${f(q)} ${f(q)} 0 1 0 ${f(-2*q)} 0`}
+  if(r>4){const m=-side*r;hatch+=`M${f(x+nx*m*.92)} ${f(y+ny*m*.92)}L${f(x+nx*m*.35+Math.cos(a)*r*.3)} ${f(y+ny*m*.35+Math.sin(a)*r*.3)}`}
+  a+=(k0+(k1-k0)*u*u*u+.9*Math.sin(t+ph+u*5)*(.3+u))/n;x+=Math.cos(a)*len/n;y+=Math.sin(a)*len/n}
+ return{x,y,svg:`<path fill="${INK}" d="M${L.join('L')}L${Q.join('L')}z"/><path fill="${paper}" d="${suck}"/><path stroke="${paper}" stroke-width="1.6" fill="none" d="${hatch}"/>`}}
+let gaze=[-1,-.4],bt=0;
+function beast(now){bt=0;const el=$('beast');if($('home').hidden)return;const W=el.clientWidth,H=el.clientHeight,slim=W<760,S=slim?Math.min(W*.4,152):Math.min(W*.25,H*.36),x=slim?W*.6:W*.74,y=slim?H-S*.35:H-S*.3,t=calm.matches?1:now/1100,pp='#f6b3a5';
+ const arms=[[x-S*.5,y,3.35,S*1.75,S*.36,.5,9,0],[x+S*.5,y,-.5,S*2.1,S*.36,-1.3,-9,2],[x-S*.35,y,2.9,S*1.6,S*.34,.7,10,1],[x+S*.4,y,.1,S*1.6,S*.34,-.9,-9,3],[x+S*.35,y-S*.2,-1,S*2.6,S*.34,-.2,8,4],[x-S*.42,y-S*.25,3.85,S*1.15,S*.3,.6,-5,5]].map(a=>limb(a,t,pp));
+ const tip=arms[5];let ribs='';for(let i=1;i<17;i++){const v=i/17,yy=y-S*1.62*v,hw=S*.62*Math.sqrt(1-Math.pow(Math.max(0,v-.42)/.6,2))*(v<.42?.86+.33*v:1);ribs+=`M${f(x+hw*.96)} ${f(yy)}q${f(-hw*.2)} ${f(S*.05)} ${f(-hw*(.35+.35*v))} ${f(S*.035)}`}
+ const eye=d=>{const ex=x+d*S*.27,ey=y-S*.42;return`<ellipse cx="${f(ex)}" cy="${f(ey)}" rx="${f(S*.17)}" ry="${f(S*.2)}" fill="#ffb000" stroke="${pp}" stroke-width="3"/><rect x="${f(ex-S*.1+gaze[0]*S*.05)}" y="${f(ey-S*.03+gaze[1]*S*.09)}" width="${f(S*.2)}" height="${f(S*.065)}" fill="${INK}"/>`};
+ el.innerHTML=arms.slice(0,5).map(a=>a.svg).join('')+`<g display="${slim?'none':'inline'}" transform="translate(${f(tip.x)} ${f(tip.y)}) rotate(${f(8*Math.sin(t))})"><path d="M${f(-S*.33)} ${f(-S*.05)}h${f(S*.66)}v${f(S*.36)}h${f(-S*.66)}z" fill="#fff8f2" stroke="${INK}" stroke-width="2.5" stroke-dasharray="7 5"/><text text-anchor="middle" y="${f(S*.23)}" font-family="Sofia Sans Extra Condensed,Arial Narrow" font-weight="800" font-size="${f(S*.2)}" fill="${INK}">OCTOPUS</text></g>`+tip.svg
+ +`<path fill="${INK}" stroke="${pp}" stroke-width="3" d="M${f(x-S*.5)} ${f(H+9)}V${f(y)}C${f(x-S*.62)} ${f(y-S*.5)} ${f(x-S*.85)} ${f(y-S*1.65)} ${f(x)} ${f(y-S*1.65)}S${f(x+S*.62)} ${f(y-S*.5)} ${f(x+S*.5)} ${f(y)}V${f(H+9)}z"/><path fill="none" stroke="${pp}" stroke-width="2" d="${ribs}"/>${eye(-1)}${eye(1)}`;
+ if(!calm.matches)wake()}
+const wake=()=>{if(!bt)bt=setTimeout(()=>requestAnimationFrame(beast),30)};
+addEventListener('pointermove',e=>{const x=e.clientX/innerWidth*2-1.4,y=e.clientY/innerHeight*2-1.2;gaze=[Math.max(-1,Math.min(1,x*1.5)),Math.max(-1,Math.min(1,y))]});
+addEventListener('resize',wake);
+const tally=n=>{let d='';for(let i=0;i<n;i++){const x=Math.floor(i/5)*42+4;d+=i%5===4?`M${x-3} 22L${x+30} 6`:`M${x+i%5*8} 3l${i%2?1:-1} 22`}return`<svg viewBox="0 0 ${Math.max(1,Math.ceil(n/5))*42} 28" aria-hidden="true"><path d="${d}" fill="none" stroke="#2436d9" stroke-width="2.6" stroke-linecap="round"/></svg>`};
+
 /* ---- drawing ---- */
 let built='';
 const stamp=()=>g.n+':'+g.rev+':',canGuess=()=>g&&!g.win&&g.clue&&me.team===g.turn&&!isCap()&&me.seen!==g.n&&live();
 const replay=(el,c)=>{el.classList.remove(c);void el.offsetWidth;el.classList.add(c)};
 let was=null;
-function finale(){const k=g.key.split('').some((x,i)=>x==='K'&&g.open[i]),t=g.win,el=$('show');
- el.style.cssText=`--t:${k?'#05070a':`var(--${t})`};--tx:${k?'#ff6f59':t==='M'?'#2a1608':'#fff'}`;
- const arms=['M120 620C60 400 260 330 160 130c-20-50 60-70 70-10','M390 620c60-160-90-230 0-360 30-50 90-10 50 30','M640 620c-40-200 60-260 10-460-10-60 70-60 65 0','M900 620c-70-150 70-220-10-350-30-50-90-10-50 30','M1130 620c80-200-120-280-30-470 30-60-60-70-70-10'];
- el.innerHTML=(k?`<svg viewBox="0 0 1200 600" preserveAspectRatio="none" fill="none" stroke-linecap="round">${arms.map((d,i)=>`<path d="${d}" stroke="#6d2868" stroke-width="58" style="animation-delay:${i*70}ms"/><path d="${d}" stroke="#ffb3a0" stroke-width="13" stroke-dasharray="1 34" style="animation-delay:${i*70}ms"/>`).join('')}</svg>`
-  :Array.from({length:60},(_,i)=>`<s style="left:${rnd(100)}%;background:${['var(--t)','#fff','#ff6f59'][i%3]};--x:${rnd(160)-80}px;--r:${rnd(1200)}deg;animation-delay:${rnd(700)}ms"></s>`).join(''))+`<h1>${k?'The kraken wakes':TEAM[t]+' crew wins'}</h1>`;
- el.hidden=true;void el.offsetWidth;el.hidden=false;if(k)replay($('play'),'shake');clearTimeout(finale.t);finale.t=setTimeout(()=>{el.hidden=true;el.innerHTML=''},3600)}
+const RAYS=Array.from({length:14},(_,i)=>{const a=i/14*6.283+.2,p=(r,q)=>f(50+Math.cos(a)*r)+' '+f(50+Math.sin(a)*q);return`<path class="ray" pathLength="1" d="M${p(40,40)}L${p(58,58)}"/>`}).join('');
+function react(b,k,team){const right=k===team,el=$('verdict'),m=document.createElement('em');
+ m.innerHTML=`<svg viewBox="0 0 100 100">${right?'<path pathLength="1" d="M27 54q9 7 15 19Q55 40 80 24"/>'+RAYS:'<path pathLength="1" d="M24 27q28 20 51 49"/><path pathLength="1" d="M77 24Q50 46 25 77"/>'}</svg>`;
+ b.append(m);setTimeout(()=>m.remove(),1500);if(!right&&k!=='N')replay($('board'),'jolt');
+ el.hidden=true;if(g.win)return;el.className=right?'right':'wrong';el.textContent=right?`Right! ${TEAM[k]} cargo`:k==='N'?'Wrong crate. It’s empty.':`Wrong crate. That’s ${TEAM[k]}’s!`;
+ el.hidden=true;void el.offsetWidth;el.hidden=false;clearTimeout(react.t);react.t=setTimeout(()=>el.hidden=true,2100)}
+function finale(){const k=g.key.split('').some((x,i)=>x==='K'&&g.open[i]),t=g.win,el=$('show');clearTimeout(finale.t);
+ el.style.cssText=`--t:var(--${t});--tx:${k?'#f6b3a5':t==='M'?'#1b1747':'#fff'}`;el.className=k?'k':'';
+ el.innerHTML=(k?'<svg></svg><div class="ink"></div>':'')+`<h1>${k?'The kraken wakes':TEAM[t]+' wins'}</h1>`;
+ el.hidden=true;void el.offsetWidth;el.hidden=false;if(!k)replay($('play'),'slam');
+ const id=finale.id=(finale.id||0)+1,start=performance.now();
+ if(k&&!calm.matches)(function grow(now){if(id!==finale.id||el.hidden)return;const e=Math.max(0,(now-start)/1000),W=innerWidth,H=innerHeight,z=Math.min(1,e/.9),m=(1-Math.pow(1-z,3))*(e>2.9?Math.max(0,1-(e-2.9)/.6):1),n=W<700?4:7;
+  el.firstChild.innerHTML=Array.from({length:n},(_,i)=>limb([W*(i+.5)/n,H+20,-1.57+(i/(n-1)-.5)*.7,Math.max(1,H*(1.05+.3*(i%2))*m),Math.min(120,W/n*.75),i%2?.5:-.5,i%2?8:-8,i*2],e*2,'#f6b3a5').svg).join('');requestAnimationFrame(grow)})(start);
+ finale.t=setTimeout(()=>{el.hidden=true;el.innerHTML=''},3600)}
 function draw(){
  const inRoom=!!relays.length;$('net').hidden=!inRoom||live();$('net').textContent='Connecting to the harbour… moves are paused until you’re back online.';
- if(!inRoom){$('glow').className='';return}
+ if(!inRoom){wake();return}
  for(const id in players)if(Date.now()-players[id].heard>6e5)delete players[id];
  const all=everyone(),play=playing(),cap=isCap();
  if(play&&cap&&me.seen!==g.n){me.seen=g.n;hello()}
@@ -267,25 +293,25 @@ function draw(){
  const bd=$('board');
  if(!g){bd.innerHTML='';built=''}
  else{const id=g.n+g.words.join();
-  if(built!==id){const fresh=!built||g.rev===0;bd.innerHTML=g.words.map((w,i)=>`<button class="c" data-i="${i}" style="--i:${i}"><span></span><svg aria-hidden="true"><use/></svg><i></i></button>`).join('');built=id;was=null;$('rules').open=false;
+  if(built!==id){const fresh=!built||g.rev===0;bd.innerHTML=g.words.map((w,i)=>`<button class="c" data-i="${i}" style="--a:${[-9,6,-4,11,-13,8,-6][i*3%7]}deg"><small>${"ABCDE"[Math.floor(i/5)]}${i%5+1}</small><span></span><b aria-hidden="true"></b><i></i></button>`).join('');built=id;was=null;$('rules').open=false;
    if(fresh){bd.classList.add('dealt');clearTimeout(draw.t);draw.t=setTimeout(()=>bd.classList.remove('dealt'),1400)}}
   bd.classList.toggle('captain',!!spy&&!g.win);
   [...bd.children].forEach((b,i)=>{const show=spy||g.open[i],k=g.key[i],marks=all.filter(p=>p.mark===stamp()+i&&p.team===g.turn),pop=was&&g.open[i]&&!was.open[i];
-   if(pop)b.dataset.pop=1;
-   b.className='c'+(show?' '+k:'')+(g.open[i]?' open':'')+(me.mark===stamp()+i?' mine':'')+(b.dataset.pop?' pop':'');if(pop)setTimeout(()=>{delete b.dataset.pop;b.classList.remove('pop')},900);
-   b.children[0].textContent=g.words[i];b.children[1].firstChild.setAttribute('href',show?'#'+k:'');b.children[2].textContent=g.open[i]?'':marks.map(p=>p.name).join(', ');b.disabled=g.open[i]||!canGuess();
+   if(pop){b.dataset.pop=k===was.turn?'right':'wrong';react(b,k,was.turn)}
+   b.className='c'+(show?' '+k:'')+(g.open[i]?' open':'')+(me.mark===stamp()+i?' mine':'')+(b.dataset.pop?' pop '+b.dataset.pop:'');if(pop)setTimeout(()=>{delete b.dataset.pop;b.classList.remove('pop','right','wrong')},1500);
+   b.children[1].textContent=g.words[i];b.children[2].textContent=g.open[i]?k==='N'?'Empty':k==='K'?'Kraken':TEAM[k]:'';b.children[3].textContent=g.open[i]?'':marks.map(p=>p.name).join(', ');b.disabled=g.open[i]||!canGuess();
    b.setAttribute('aria-label',g.words[i]+(show?', '+(k==='K'?'kraken':k==='N'?'empty':TEAM[k]):'')+(g.open[i]?', opened':''))});
   if(was&&!was.win&&g.win)finale();if(play&&!$('show').hidden)$('show').hidden=true;
-  was={open:g.open,win:g.win}}
+  was={open:g.open,win:g.win,turn:g.turn}}
  // status bar
  const ready=['M','P'].every(t=>capOf(t)&&onCrew(t).some(p=>p!==capOf(t)&&online(p)));let w,s;
  if(!g){w=ready?'Everyone’s aboard':'Each crew needs a captain and at least one crewmate';s=ready?'Ready to deal':'Pick your crews'}
  else if(g.win){w=g.why+(ready?' Keep your captains or tap a crewmate to change, then deal.':' Each crew needs a captain and a crewmate for the next round.');s=TEAM[g.win]+' crew wins'}
  else if(!g.clue){const mine=me.team===g.turn;w=TEAM[g.turn]+(mine&&cap?' crew is waiting for you':' crew’s turn');s=!capOf(g.turn)?'Captain is away. Crew, pick another.':mine&&cap?'Send your signal':'Waiting for the captain’s signal'}
- else{w=TEAM[g.turn]+' crew is opening crates. '+(g.clue.left<90?`${g.clue.left} ${g.clue.left===1?'guess':'guesses'} left`:'Unlimited guesses');s=`${g.clue.w} · ${g.clue.num}`}
+ else{w=TEAM[g.turn]+' crew is opening crates. '+(g.clue.left<90?`${g.clue.left} ${g.clue.left===1?'guess':'guesses'} left`:'Unlimited guesses');s=`${g.clue.w}, ${g.clue.num}`}
  if(note){w='Hold on';s=note}
- $('who').textContent=w;if($('say').textContent!==s){$('say').textContent=s;replay($('say'),'swap')}
- $('bar').className=$('glow').className=g?(g.win||g.turn):'';
+ $('who').textContent=w;if($('say').textContent!==s){$('say').textContent=s;replay($('say'),'type')}
+ $('bar').className=g?(g.win||g.turn):'';
  $('clue').hidden=!(play&&!g.clue&&me.team===g.turn&&cap&&live());
  const pick=canGuess()&&me.mark.startsWith(stamp())?+me.mark.split(':')[2]:-1;
  $('open').hidden=pick<0;if(pick>=0){$('open').textContent='Open '+g.words[pick];$('open').dataset.i=pick}
@@ -293,18 +319,18 @@ function draw(){
  $('deal').hidden=play;$('deal').disabled=!ready||!live();$('deal').textContent=g?'Deal the next round':'Deal the crates';
  $('play').classList.toggle('picking',!play);
  // crews
- const li=(p,c,btn)=>`<li class="who${online(p)?'':' off'}"><em>${c?'<svg class="hat" aria-hidden="true"><use href="#hat"/></svg>':esc([...p.name][0].toUpperCase())}</em><span>${esc(p.name)}${p===me?' (you)':''}${c?'<small>Captain</small>':''}${online(p)?'':'<small>Away</small>'}</span>${btn||''}</li>`;
+ const li=(p,c,btn)=>`<li class="who${online(p)?'':' off'}"><span>${esc(p.name)}</span>${p===me?'<small>You</small>':''}${c?'<small class="cap">Captain</small>':''}${online(p)?'':'<small>Away</small>'}${btn||''}</li>`;
  const locked=play&&me.seen===g.n;
  for(const t of['M','P']){const c=capOf(t),can=me.team===t&&(!play||!c),tot=g?g.key.split(t).length-1:0,el=$('t'+t);
-  const html=`<h2>${TEAM[t]}<b>${g?(g.win?'':left(t)+' left'):''}</b></h2>${g?`<div class="pips" aria-hidden="true">${Array.from({length:tot},(_,i)=>`<u class="${i<tot-left(t)?'y':''}"></u>`).join('')}</div><p>${g.score[t]} ${g.score[t]===1?'round':'rounds'} won</p>`:''}<ul>${onCrew(t).sort((a,b)=>(b===c)-(a===c)||(a.id<b.id?-1:1)).map(p=>li(p,p===c,can&&p!==c&&online(p)?`<button class="q" data-pick="${esc(p.id)}">${p===me?'Be captain':'Make captain'}</button>`:'')).join('')||'<li class="off">Nobody yet</li>'}</ul>${me.team!==t&&!locked?`<button class="q" data-join="${t}">Join crew</button>`:''}`;
-  el.classList.toggle('on',play&&g.turn===t);if(el._h!==html)el.innerHTML=el._h=html}
+  const html=`<h2>${TEAM[t]}<b>${g?(g.win?'':left(t)+' left'):''}</b></h2>${g?`<div class="tally"><span>${tot-left(t)} of ${tot} found</span>${tally(tot-left(t))}</div><div class="tally"><span>Rounds won</span><span>${g.score[t]}</span></div>`:''}<ul>${onCrew(t).sort((a,b)=>(b===c)-(a===c)||(a.id<b.id?-1:1)).map(p=>li(p,p===c,can&&p!==c&&online(p)?`<button class="q" data-pick="${esc(p.id)}">${p===me?'Be captain':'Make captain'}</button>`:'')).join('')||'<li class="off">Nobody yet</li>'}</ul>${me.team!==t&&!locked?`<button class="q" data-join="${t}">Join crew</button>`:''}`;
+  if(el._h!==html)el.innerHTML=el._h=html}
  const idle=all.filter(p=>!p.team);$('watch').innerHTML=idle.length?`<h2>On the pier</h2><ul>${idle.map(p=>li(p)).join('')}</ul>`:'';
  $('log').innerHTML=g?g.log.slice().reverse().map(l=>`<li>${esc(l)}</li>`).join(''):'<li class="off">Nothing yet</li>'}
 
 /* ---- events ---- */
 $('num').innerHTML=['1','2','3','4','5','6','7','8','9','0','any'].map(n=>`<option>${n}</option>`).join('');
 $('name').value=store.get('name')||'';
-const linked=()=>{const h=location.hash.slice(1);if(/^[A-Za-z0-9]{8}$/.test(h))$('join').value=h.toUpperCase()};linked();
+const linked=()=>{const h=location.hash.slice(1);if(/^[A-Za-z0-9]{8}$/.test(h))$('join').value=h.toUpperCase()};linked();wake();
 addEventListener('hashchange',()=>{if(!relays.length)linked()});
 $('enter').onsubmit=e=>{e.preventDefault();enter($('join').value)};
 $('create').onclick=()=>enter(Array.from({length:8},()=>ALPHA[rnd(31)]).join(''));
