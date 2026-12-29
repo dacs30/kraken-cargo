@@ -3,71 +3,113 @@
 <title>Kraken Cargo</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="An online word-signal party game for two crews. Give one-word clues, find your crates, don't wake the kraken.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&family=Chango&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&family=Saira+Stencil+One&display=swap">
 <style>
-:root{color-scheme:dark;--sea:#0b4a50;--deep:#06323a;--foam:#e9f6ee;--M:#ffb627;--P:#a63d8f;--wood:#d9a66c;--ink:#2a1608;--coral:#ff6f59}
+:root{color-scheme:dark;--sea:#0a4148;--deep:#052b32;--foam:#e9f6ee;--M:#ffb627;--P:#b84a9f;--wood:#d9a66c;--ink:#2a1608;--coral:#ff6f59;--out:cubic-bezier(.2,.9,.3,1.2)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;min-height:100vh;background:var(--sea);color:var(--foam);font:16px/1.5 Barlow,Arial,sans-serif;overflow-x:clip}
-h1{font:400 clamp(34px,6vw,52px)/1.05 Chango,Impact,sans-serif;margin:0 0 10px}
-h2{font:700 24px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin:0 0 8px}
+html{background:var(--deep)}body{margin:0;min-height:100vh;background:linear-gradient(#0d5159,var(--deep)) fixed;color:var(--foam);font:16px/1.5 Barlow,Arial,sans-serif;overflow-x:clip}
+h1,.logo{font-family:"Saira Stencil One",Impact,sans-serif;font-weight:400;line-height:1;margin:0}
+h1{font-size:clamp(42px,7vw,76px);margin-bottom:14px}
+h2{font:700 24px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin:0}
 p{margin:0 0 14px;max-width:62ch}
-button,input,select{font:600 16px Barlow,Arial,sans-serif;min-height:44px;border-radius:8px;border:0;padding:8px 16px}
-button{background:var(--coral);color:#2b0903;cursor:pointer}
-button.q{background:#ffffff1f;color:var(--foam)}
+button,input,select{font:600 16px Barlow,Arial,sans-serif;min-height:44px;border-radius:6px;border:0;padding:8px 16px}
+button{background:var(--coral);color:#2b0903;cursor:pointer;transition:transform .15s,background .15s}
+button:not(:disabled):hover{transform:translateY(-2px)}button:not(:disabled):active{transform:translateY(1px)}
+button.q{background:#ffffff1c;color:var(--foam)}button.q:hover{background:#ffffff30}
 button:disabled{opacity:.45;cursor:default}
 input,select{background:var(--foam);color:#06262b;width:100%}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 label{display:block;font-weight:600;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row input{flex:1 1 130px}
 /* landing */
-#home svg{display:block;width:100%;height:min(46vh,420px)}
-.dock{background:var(--deep);padding:28px 16px 48px}
-.in{max-width:960px;margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:32px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.row input{flex:1 1 130px}
-/* game */
-#game{max-width:1180px;margin:auto;padding:12px 16px 40px}
-header{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:12px}
-header b{font:400 21px Chango,Impact,sans-serif;margin-right:auto}
-#code{font:700 20px "Barlow Condensed",sans-serif;letter-spacing:.08em}
-#bar{padding:12px 16px;border-radius:10px;background:var(--deep);margin-bottom:12px}
+#home{min-height:100vh;display:flex;flex-direction:column;background:var(--deep)}
+#home>svg{display:block;width:100%;flex:1 1 300px;height:46vh;min-height:250px}
+.dock{padding:28px 16px 40px}
+.in{max-width:1000px;margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px 56px;align-items:center}
+/* sea behind the table */
+#glow,#surf{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#glow::before,#glow::after{content:"";position:absolute;inset:0;opacity:0;transition:opacity .9s;background:radial-gradient(ellipse 80% 55% at 0 0,#ffb62766,#0000)}
+#glow::after{background:radial-gradient(ellipse 80% 55% at 100% 0,#b84a9f99,#0000)}
+#glow.M::before,#glow.P::after{opacity:1}
+#surf{top:auto;height:150px}#surf svg{position:absolute;bottom:0;left:0;width:200%;height:100%}
+/* table */
+#game{max-width:1320px;margin:auto;padding:12px 16px 60px}
+header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:14px}
+.logo{font-size:26px;margin-right:auto}
+#code{font:700 20px "Barlow Condensed",sans-serif;letter-spacing:.06em}
+.play{display:grid;grid-template-columns:215px minmax(0,1fr) 215px;grid-template-areas:"m b p";gap:16px;align-items:start}
+#tM{grid-area:m}#tP{grid-area:p}#mid{grid-area:b}
+#bar{position:relative;overflow:hidden;padding:12px 18px 14px;border-radius:8px;background:var(--deep);margin-bottom:14px;transition:background .5s,color .5s;min-height:88px}
 #bar.M{background:var(--M);color:var(--ink)}#bar.P{background:var(--P);color:#fff}
-#say{font:700 clamp(21px,3.4vw,30px)/1.15 "Barlow Condensed","Arial Narrow",sans-serif;overflow-wrap:anywhere}
+#who{font-weight:600}#say{font:700 clamp(24px,3.6vw,38px)/1.1 "Barlow Condensed","Arial Narrow",sans-serif;overflow-wrap:anywhere}
 #bar .row{margin-top:10px}#bar .row:not(:has(>:not([hidden]))){display:none}
-#pass{margin-left:auto}
-#bar button{background:#1c0d05;color:#fff}
+#bar button{background:#1c0d05;color:#fff}#pass{margin-left:auto}
 #clue{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}#clue input{flex:3 1 150px;width:auto}#clue select{flex:1 1 90px;width:auto}
-.play{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:16px;align-items:start}
-#board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(4px,1vw,10px)}
-.c{position:relative;padding:0 2px;min-height:clamp(62px,10.5vw,104px);border-radius:5px;color:var(--ink);font:700 clamp(13px,2.1vw,23px)/1.05 "Barlow Condensed","Arial Narrow",sans-serif;
-background:linear-gradient(#0000 31%,#7b4a2255 31% 33%,#0000 33% 65%,#7b4a2255 65% 67%,#0000 67%),var(--wood);box-shadow:inset 0 0 0 3px #b17b43,inset 0 3px 0 3px #f3cd9a,0 4px 0 #042329}
-.c:disabled{opacity:1}
-.c svg{position:absolute;right:5px;top:5px;width:clamp(12px,2vw,20px);aspect-ratio:1}
-.c.M{background:var(--M);box-shadow:inset 0 0 0 3px #d98a00,0 4px 0 #042329}
-.c.P{background:var(--P);color:#fff;box-shadow:inset 0 0 0 3px #7a2468,0 4px 0 #042329}
-.c.N{background:#b9c9c2;box-shadow:inset 0 0 0 3px #93a69e,0 4px 0 #042329}
-.c.K{background:#0a0d12;color:#fff;box-shadow:inset 0 0 0 3px var(--coral),0 4px 0 #042329}
-.c.open{transform:translateY(4px);box-shadow:none}
-.captain .c.open{opacity:.38}.captain .c.open span{text-decoration:line-through}
-.c.mine{outline:4px solid #fff;outline-offset:-1px}
-.c i{position:absolute;left:4px;right:4px;bottom:4px;font:600 13px/1.1 Barlow,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.crew{border-radius:10px;padding:12px;margin-bottom:10px;background:var(--deep);border-top:8px solid var(--t)}
-.crew h2{display:flex;justify-content:space-between}
-.crew ul{list-style:none;margin:0 0 8px;padding:0}.crew li{overflow-wrap:anywhere}.off{opacity:.5}
-.crew button{padding:6px 12px;font-size:15px}
-#log{margin:0;padding:0;list-style:none;max-height:210px;overflow:auto;font-size:15px}
+#board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(4px,.9vw,10px);perspective:900px}
+.c{position:relative;padding:0 3px;min-height:clamp(62px,9.4vw,108px);border-radius:4px;color:var(--ink);font:700 clamp(13px,1.75vw,23px)/1.05 "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;--edge:#8d5a2b;--face:var(--wood);
+background:radial-gradient(circle at 7px 7px,#5d3515 1.6px,#0000 2.2px),radial-gradient(circle at calc(100% - 7px) 7px,#5d3515 1.6px,#0000 2.2px),radial-gradient(circle at 7px calc(100% - 7px),#5d3515 1.6px,#0000 2.2px),radial-gradient(circle at calc(100% - 7px) calc(100% - 7px),#5d3515 1.6px,#0000 2.2px),linear-gradient(#0000 32%,#6b3e1a66 32% 33.5%,#fff3 33.5% 35%,#0000 35% 65%,#6b3e1a66 65% 66.5%,#fff3 66.5% 68%,#0000 68%),linear-gradient(#e8bb84,#c98f52);
+box-shadow:inset 0 0 0 1px #f6d7ab,inset 0 -3px 0 #a56d36,0 5px 0 #5d3515,0 10px 12px #0005}
+.c:disabled{opacity:1}.c:not(:disabled):hover{transform:translateY(-5px)}
+.c>span{position:relative}
+.c svg{position:absolute;right:6px;top:6px;width:clamp(12px,1.6vw,20px);aspect-ratio:1}
+.c.M,.c.P,.c.N,.c.K{background:var(--face);box-shadow:inset 0 0 0 3px var(--edge),0 5px 0 #03191d}
+.c.M{--face:linear-gradient(#ffc957,#f7a80c);--edge:#d98a00}
+.c.P{--face:linear-gradient(#c65bad,#9c3585);--edge:#7a2468;color:#fff}
+.c.N{--face:linear-gradient(#cbd9d2,#a9bab2);--edge:#8b9f96}
+.c.K{--face:linear-gradient(#1b222c,#05070a);--edge:var(--coral);color:#fff}
+.c.open{transform:translateY(5px);box-shadow:inset 0 0 0 3px var(--edge)}
+.captain .c.open{opacity:.36}.captain .c.open>span{text-decoration:line-through}
+.c.mine{outline:4px solid #fff;outline-offset:1px;transform:translateY(-5px)}
+.c i{position:absolute;left:4px;right:4px;bottom:5px;font:600 13px/1.1 Barlow,sans-serif;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crew{--t:var(--foam);border-radius:8px;padding:14px;background:#04262ce6;border-top:6px solid var(--t);transition:box-shadow .4s}
+.crew.on{box-shadow:0 0 0 2px var(--t)}
+.crew h2 b{float:right}.pips{display:flex;gap:4px;margin:10px 0 12px}.pips u{flex:1;height:10px;border-radius:2px;background:#ffffff26;transition:background .5s}.pips u.y{background:var(--t)}
+.crew ul{list-style:none;margin:0 0 8px;padding:0}.crew li{overflow-wrap:anywhere}
+.who{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:5px 0}.who>span{flex:1 1 80px;line-height:1.2}.who small{display:block;font-size:13px}
+.who em{flex:none;width:32px;height:32px;border-radius:50%;background:var(--t);color:var(--tx,#06262b);display:grid;place-items:center;font:700 17px "Barlow Condensed",sans-serif}
+.who em svg{width:20px;height:20px}.off{opacity:.5}
+.crew button{padding:6px 12px;font-size:15px}.crew .who button{flex:0 1 auto}
+#more{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:20px}
+#log{max-height:220px;overflow:auto;font-size:15px;margin-top:8px!important}
 #net{background:var(--coral);color:#2b0903;padding:8px 16px;text-align:center;font-weight:600}
-#rules{padding:12px 0}summary{cursor:pointer;min-height:44px;font-weight:600;padding-top:10px}
-textarea{width:100%;min-height:90px;border-radius:8px;padding:10px;font:16px Barlow,sans-serif;background:var(--foam);color:#06262b}
-@media(max-width:820px){.play{grid-template-columns:minmax(0,1fr)}#side{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}#side>section:last-child{grid-column:1/-1}}
-@media(max-width:600px){#game{padding-inline:8px}.crew h2{font-size:20px}}
-@media(prefers-reduced-motion:no-preference){.c{transition:transform .15s,background .2s}}
+summary{cursor:pointer;min-height:44px;font-weight:600;padding-top:10px}
+textarea{width:100%;min-height:90px;border-radius:6px;padding:10px;font:16px Barlow,sans-serif;background:var(--foam);color:#06262b}
+/* end of round */
+#show{position:fixed;inset:0;z-index:9;pointer-events:none;overflow:hidden;display:grid;place-items:center;text-align:center}
+#show h1{position:relative;z-index:1;padding:24px 20px;width:100%;background:var(--t);color:var(--tx);font-size:clamp(38px,8vw,92px);margin:0}
+#show svg{position:absolute;bottom:-20px;left:0;width:100%;height:85%}#show s{position:absolute;top:-24px;width:12px;height:18px}
+@media(max-width:1000px){.play{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"b b" "m p"}.picking{grid-template-areas:"m p" "b b"}.c{min-height:clamp(62px,13vw,108px);font-size:clamp(13px,2.4vw,23px)}}
+@media(max-width:600px){#game{padding-inline:8px}.play{gap:10px}.crew{padding:10px}.crew h2{font-size:20px}#more{grid-template-columns:minmax(0,1fr)}.logo{flex-basis:100%}header{gap:8px}header button{padding:8px 12px}.c{padding:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}#show{display:none}}
+@media(prefers-reduced-motion:no-preference){
+.wave{animation:drift 16s linear infinite}.wave.b{animation-duration:25s;animation-direction:reverse}
+.bob{animation:bob 5s ease-in-out infinite alternate}.sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 4s ease-in-out infinite alternate}.sway.r{animation-duration:5.3s;animation-direction:alternate-reverse}
+.beam{transform-origin:970px 104px;animation:beam 7s ease-in-out infinite alternate}.eye{transform-box:fill-box;transform-origin:center;animation:blink 6s infinite}.star{animation:star 3s ease-in-out infinite alternate}
+.dock h1,.dock p,#enter{animation:rise .7s both var(--out)}.dock p{animation-delay:.12s}#enter{animation-delay:.2s}
+.dealt .c{animation:drop .55s calc(var(--i)*28ms) both var(--out)}
+.c{transition:transform .18s var(--out),opacity .4s}
+.c.pop{animation:thud .5s}.c.pop::before{content:"";position:absolute;inset:0;z-index:2;border-radius:4px;background:linear-gradient(#0000 32%,#6b3e1a 32% 34%,#0000 34% 65%,#6b3e1a 65% 67%,#0000 67%),linear-gradient(#e8bb84,#c98f52);animation:lid .75s both cubic-bezier(.3,.1,.6,1)}
+.c.pop svg{animation:badge .6s .25s both var(--out)}
+.swap{animation:swap .45s both var(--out)}.crew.on{animation:pulse 2.4s ease-in-out infinite}
+.hat{animation:badge .5s both var(--out)}#open{animation:badge .3s both var(--out)}
+.shake{animation:shake .7s}
+#show{animation:gone 3.6s both}#show h1{animation:slam .55s both var(--out)}#show path{animation:reach 3.4s both ease-in-out}#show s{animation:fall 2.8s both linear}}
+@keyframes drift{to{transform:translateX(-50%)}}@keyframes bob{from{transform:translateY(-6px)}to{transform:translateY(9px)}}@keyframes sway{from{transform:rotate(-6deg)}to{transform:rotate(7deg)}}
+@keyframes beam{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}@keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.08)}}@keyframes star{from{opacity:.25}}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}@keyframes drop{from{opacity:0;transform:translateY(-70px) rotate(5deg)}}
+@keyframes lid{30%{transform:translateY(-14px) rotate(-7deg);opacity:1}to{transform:translate(50px,-130px) rotate(75deg);opacity:0}}
+@keyframes thud{0%{transform:scale(1)}30%{transform:scale(1.09)}to{transform:translateY(5px)}}@keyframes badge{from{transform:scale(0) rotate(-60deg)}}
+@keyframes swap{from{opacity:0;transform:translateX(-26px)}}@keyframes pulse{50%{box-shadow:0 0 0 5px var(--t)}}
+@keyframes shake{20%{transform:translate(-9px,4px)}40%{transform:translate(8px,-5px)}60%{transform:translate(-6px,-3px)}80%{transform:translate(4px,3px)}}
+@keyframes gone{0%,82%{opacity:1}to{opacity:0}}@keyframes slam{from{transform:scale(1.8);opacity:0}}@keyframes reach{0%,100%{transform:translateY(110%)}28%,75%{transform:none}}@keyframes fall{to{transform:translate(var(--x),112vh) rotate(var(--r))}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="M" viewBox="0 0 20 20"><circle cx="10" cy="10" r="5"/><path d="M10 0v4M10 16v4M0 10h4M16 10h4M3 3l3 3M14 14l3 3M17 3l-3 3M6 14l-3 3" stroke="currentColor" stroke-width="2"/></symbol>
 <symbol id="P" viewBox="0 0 20 20"><path d="M10 0l8 10-8 10L2 10z" fill="currentColor"/></symbol>
 <symbol id="N" viewBox="0 0 20 20"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="3"/></symbol>
-<symbol id="K" viewBox="0 0 20 20"><path d="M2 20C2 8 6 1 12 1s7 8 2 9-5-5-2-4M8 20c0-5 3-6 9-5" fill="none" stroke="#ff6f59" stroke-width="3"/></symbol></defs></svg>
+<symbol id="K" viewBox="0 0 20 20"><path d="M2 20C2 8 6 1 12 1s7 8 2 9-5-5-2-4M8 20c0-5 3-6 9-5" fill="none" stroke="#ff6f59" stroke-width="3"/></symbol><symbol id="hat" viewBox="0 0 20 20"><path fill="currentColor" d="M1 9c2-5 5-7 9-7s7 2 9 7l-3 2H4zM4 12h12l1 4q-7-3-14 0z"/></symbol></defs></svg>
+<div id="glow"></div><div id="surf" aria-hidden="true"><svg class="wave b" viewBox="0 0 2400 150" preserveAspectRatio="none"><path fill="#0e5d63" opacity=".6" d="M0 50q150-50 300 0t300 0 300 0 300 0 300 0 300 0 300 0 300 0V150H0z"/></svg><svg class="wave" viewBox="0 0 2400 150" preserveAspectRatio="none"><path fill="#04262c" d="M0 95q100-34 200 0t200 0 200 0 200 0 200 0 200 0 200 0 200 0 200 0 200 0 200 0 200 0V150H0z"/></svg></div>
 <div id="net" role="status" hidden></div>
 
 <main id="home">
@@ -75,14 +117,14 @@ textarea{width:100%;min-height:90px;border-radius:8px;padding:10px;font:16px Bar
 <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#123c5a"/><stop offset="1" stop-color="#f28a6a"/></linearGradient><linearGradient id="wa" x2="0" y2="1"><stop stop-color="#1a7a7c"/><stop offset="1" stop-color="#06323a"/></linearGradient></defs>
 <path fill="url(#sky)" d="M0 0h1200v420H0z"/><circle cx="600" cy="205" r="92" fill="#ffe1a6"/>
 <path fill="#a85c70" d="M0 260Q150 170 300 240T620 250T930 225T1200 240V420H0z"/>
-<path fill="#ffe9b0" opacity=".45" d="M968 104L560 40v110z"/>
+<g fill="#fff3d6"><circle class="star" cx="180" cy="60" r="3"/><circle class="star" style="animation-delay:-1s" cx="330" cy="105" r="2"/><circle class="star" style="animation-delay:-2s" cx="760" cy="45" r="3"/><circle class="star" style="animation-delay:-1.6s" cx="1090" cy="70" r="2.5"/><circle class="star" style="animation-delay:-.6s" cx="455" cy="35" r="2.5"/></g><path class="beam" fill="#ffe9b0" opacity=".45" d="M968 104L560 40v110z"/>
 <path fill="#f7efe0" d="M945 125h50l17 185h-84z"/><path fill="#cdbfb4" d="M975 125h20l17 185h-27z"/><path fill="#ff6f59" d="M939 185h62l5 45h-72z"/><path fill="#06323a" d="M936 118h68v10h-68zM945 85l25-27 25 27z"/><path fill="#ffb627" d="M950 85h40v33h-40z"/>
 <path fill="#3a2440" d="M850 330q40-45 130-35t120 45z"/>
-<path fill="url(#wa)" d="M0 305q50-14 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0V420H0z"/>
-<g fill="none" stroke-linecap="round"><g stroke="#5b1f57"><path stroke-width="40" d="M500 420C480 330 400 300 425 215"/><path stroke-width="24" d="M425 215c12-45 65-42 58-6"/><path stroke-width="44" d="M690 420c0-90 95-110 60-215"/><path stroke-width="24" d="M750 205c-20-50-85-45-72-4"/><path stroke-width="28" d="M330 420c0-60-60-60-52-100 6-28 40-22 34 0"/><path stroke-width="28" d="M850 420c0-50 50-40 48-76-2-24-32-20-30-2"/></g>
+<path class="wave" fill="url(#wa)" d="M0 305q50-14 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0V470H0z"/>
+<g class="bob"><g fill="none" stroke-linecap="round"><g stroke="#5b1f57"><path stroke-width="40" d="M500 420C480 330 400 300 425 215"/><path stroke-width="24" d="M425 215c12-45 65-42 58-6"/><path stroke-width="44" d="M690 420c0-90 95-110 60-215"/><path stroke-width="24" d="M750 205c-20-50-85-45-72-4"/><path class="sway" stroke-width="28" d="M330 420c0-60-60-60-52-100 6-28 40-22 34 0"/><path class="sway r" stroke-width="28" d="M850 420c0-50 50-40 48-76-2-24-32-20-30-2"/></g>
 <path stroke="#a63d8f" stroke-width="11" d="M487 410C467 330 387 300 413 213M677 410c0-85 90-105 60-200"/><g stroke="#ffb3a0" stroke-width="9" stroke-dasharray="1 24"><path d="M512 410C492 330 412 300 438 218M704 410c0-85 90-110 58-203"/></g></g>
-<g transform="rotate(-7 590 160)"><path fill="#d9a66c" d="M500 95h180v130H500z"/><path fill="#a86f3a" d="M640 95h40v130h-40z"/><path fill="none" stroke="#7b4a22" stroke-width="9" d="M500 95h180v130H500zM500 138h180M500 182h180"/><text x="590" y="173" text-anchor="middle" font-family="Chango,Impact" font-size="29" fill="#2a1608">SHHH</text></g>
-<path fill="#5b1f57" d="M500 420c0-85 200-85 200 0z"/><ellipse cx="565" cy="393" rx="15" ry="18" fill="#ffe1a6"/><ellipse cx="635" cy="393" rx="15" ry="18" fill="#ffe1a6"/><path fill="#1c0d05" d="M561 380h7v26h-7zM632 380h7v26h-7z"/>
+<g transform="rotate(-7 590 160)"><path fill="#d9a66c" d="M500 95h180v130H500z"/><path fill="#a86f3a" d="M640 95h40v130h-40z"/><path fill="none" stroke="#7b4a22" stroke-width="9" d="M500 95h180v130H500zM500 138h180M500 182h180"/><text x="590" y="173" text-anchor="middle" font-family="Saira Stencil One,Impact" font-size="29" fill="#2a1608">SHHH</text></g>
+<path fill="#5b1f57" d="M500 420c0-85 200-85 200 0v50H500z"/><g class="eye"><ellipse cx="565" cy="393" rx="15" ry="18" fill="#ffe1a6"/><ellipse cx="635" cy="393" rx="15" ry="18" fill="#ffe1a6"/><path fill="#1c0d05" d="M561 380h7v26h-7zM632 380h7v26h-7z"/></g></g>
 </svg>
 <div class="dock"><div class="in"><div><h1>Kraken Cargo</h1><p>Two crews, twenty-five crates, one-word signals. Claim your cargo before your rivals do, and never open the crate with the kraken inside.</p><p>Best with four or more people on a call together.</p></div>
 <form id="enter"><label>Your name<input id="name" maxlength="16" autocomplete="nickname" required></label>
@@ -91,18 +133,18 @@ textarea{width:100%;min-height:90px;border-radius:8px;padding:10px;font:16px Bar
 </main>
 
 <main id="game" hidden>
-<header><b>Kraken Cargo</b><span>Room <span id="code"></span></span><button id="copy" class="q">Copy invite</button><button id="leave" class="q">Leave</button></header>
-<div id="bar"><div id="say" aria-live="polite"></div>
+<header><div class="logo">Kraken Cargo</div><span>Room <span id="code"></span></span><button id="copy" class="q">Copy invite</button><button id="leave" class="q">Leave</button></header>
+<div class="play" id="play"><section class="crew" id="tM" style="--t:var(--M)"></section>
+<div id="mid"><div id="bar"><div aria-live="polite"><div id="who"></div><div id="say"></div></div>
 <form id="clue" hidden><input id="word" aria-label="One-word signal" placeholder="One-word signal" maxlength="24" autocomplete="off"><select id="num" aria-label="Number of crates"></select><button>Send signal</button></form>
 <div class="row"><button id="open" hidden></button><button id="pass" hidden>End our turn</button><button id="deal" hidden></button></div></div>
-<div class="play"><div><div id="board"></div>
-<details id="rules" open><summary>How to play</summary>
-<p>Pick a crew. One person on each crew is the captain, and only captains see who owns each crate. On your turn, your captain sends one word and a number: how many crates the word points to.</p>
-<p>The crew talks it over, taps crates to suggest them, then opens one. Your own crate: keep going, up to one more than the number. An empty or rival crate ends your turn. Open the kraken and you lose on the spot. First crew to have all its crates opened wins.</p>
-<p>A signal must be about meaning, a single word, and not a word showing on the dock. Choose 0 or "any" for unlimited guesses.</p></details>
-<details><summary>Use your own words</summary><label for="own">At least 25 words, separated by commas or new lines. Used when you deal the next round.</label><textarea id="own"></textarea></details></div>
-<div id="side"><section class="crew" id="tM" style="--t:var(--M)"></section><section class="crew" id="tP" style="--t:var(--P)"></section><section class="crew" style="--t:var(--foam)"><div id="watch"></div><h2>Ship's log</h2><ul id="log"></ul></section></div></div>
-</main>
+<div id="board"></div></div>
+<section class="crew" id="tP" style="--t:var(--P);--tx:#fff"></section></div>
+<div id="more"><div><details id="rules" open><summary>How to play</summary>
+<p>Pick a crew. Each crew chooses one captain, and only captains see who owns each crate. On your turn, your captain sends one word and a number: how many crates the word points to.</p>
+<p>The crew talks it over, taps crates to suggest them, then opens one. Your own crate: keep going, up to one more than the number. An empty or rival crate ends your turn. Open the kraken and you lose on the spot. First crew to have all its crates opened wins. Between rounds, anyone can tap a crewmate to make them the next captain.</p>
+<p>A signal must be about meaning, a single word, and not a word showing on the dock. Choose 0 or "any" for unlimited guesses.</p></details><details><summary>Use your own words</summary><label for="own">At least 25 words, separated by commas or new lines. Used when you deal the next round.</label><textarea id="own"></textarea></details></div><section class="crew"><div id="watch"></div><h2>Ship’s log</h2><ul id="log"></ul></section></div>
+</main><div id="show" aria-hidden="true" hidden></div>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -145,7 +187,7 @@ function receive(topic,bytes){const path=topic.slice(base.length);rxq=rxq.then(a
  if(!bytes.length){if(path.startsWith('p/')&&path.slice(2)!==me.id){delete players[path.slice(2)];draw()}return}
  let x;try{x=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12))))}catch{return}
  if(path==='g'){if(!valid(x))return;if(newer(x,g)){g=x;store.set('g-'+code,g)}else if(newer(g,x)){clearTimeout(fix);fix=setTimeout(()=>send('g',g),300+rnd(1200))}}
- else if(path==='p/'+x.id&&x.id!==me.id&&typeof x.name==='string'){const old=players[x.id];if(!old||x.t>=old.t)players[x.id]={...x,team:TEAM[x.team]?x.team:'',heard:old&&x.t===old.t?old.heard:Math.min(Date.now(),Date.now()-x.t>90000?x.t:Date.now())}}
+ else if(path==='p/'+x.id&&x.id!==me.id&&typeof x.name==='string'){const old=players[x.id];if(!old||x.t>=old.t)players[x.id]={...x,team:TEAM[x.team]?x.team:'',pick:x.pick&&typeof x.pick.who==='string'&&Number.isInteger(x.pick.at)?x.pick:null,heard:old&&x.t===old.t?old.heard:Math.min(Date.now(),Date.now()-x.t>90000?x.t:Date.now())}}
  draw()}).catch(console.error)}
 const online=p=>p.id===me.id||Date.now()-p.heard<70000;
 function hello(){me.t=Date.now();store.set('me-'+code,me);send('p/'+me.id,me)}
@@ -162,22 +204,33 @@ async function enter(c){
  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode('kraken-cargo-v1'),iterations:150000},raw,384));
  key=await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-GCM',false,['encrypt','decrypt']);
  base='krakencargo/'+[...bits.slice(32)].map(b=>b.toString(16).padStart(2,'0')).join('')+'/';
- const old=store.get('me-'+code);me={id:Array.from({length:12},()=>ALPHA[rnd(31)]).join(''),team:'',cap:false,mark:'',seen:0,...old,name};
- players={};g=store.get('g-'+code);if(!valid(g))g=null;
+ const old=store.get('me-'+code);me={id:Array.from({length:12},()=>ALPHA[rnd(31)]).join(''),team:'',pick:null,mark:'',seen:0,...old,name};
+ players={};built='';was=null;g=store.get('g-'+code);if(!valid(g))g=null;
  history.replaceState(null,'','#'+code);$('home').hidden=true;$('game').hidden=false;$('code').textContent=code.slice(0,4)+'-'+code.slice(4);
  relays=RELAYS.map(u=>new Relay(u,base+'#',()=>{if(live()){hello();if(g)send('g',g)}draw()},receive));
  clearInterval(timer);timer=setInterval(()=>{hello();draw()},20000);draw();scrollTo(0,0)}
 async function leave(){send('p/'+me.id,null);await txq;clearInterval(timer);relays.forEach(r=>r.close());relays=[];store.set('me-'+code,null);history.replaceState(null,'',location.pathname);$('game').hidden=true;$('home').hidden=false;$('join').value='';draw()}
 
+/* ---- captains: any crewmate can pick between rounds (latest pick wins); fixed in the game record while playing ---- */
+const everyone=()=>[me,...Object.values(players)],playing=()=>!!g&&!g.win,onCrew=t=>everyone().filter(p=>p.team===t);
+function capOf(t){const crew=onCrew(t).filter(online),find=id=>crew.find(p=>p.id===id);
+ if(!playing()){const n=g?g.n:0,k=onCrew(t).filter(p=>p.pick&&p.pick.n===n&&find(p.pick.who)).sort((a,b)=>b.pick.at-a.pick.at||(a.id<b.id?1:-1))[0];if(k)return find(k.pick.who)}
+ return g&&g.caps?find(g.caps[t]):undefined}
+const isCap=()=>!!me.team&&capOf(me.team)===me;
+function choose(id){const p=onCrew(me.team).find(p=>p.id===id);if(!me.team||!p||!online(p))return;
+ if(playing()){if(!capOf(me.team))commit(say(`${p.name} takes over as ${TEAM[me.team]} captain.`,{caps:{...g.caps,[me.team]:id}}))}
+ else patch({pick:{who:id,n:g?g.n:0,at:1+Math.max(0,...everyone().map(p=>p.pick?p.pick.at:0))}})}
+
 /* ---- rules ---- */
 const left=t=>g.key.split('').filter((k,i)=>k===t&&!g.open[i]).length;
 const say=(text,o={})=>({log:[...g.log,text].slice(-60),...o});
 function deal(){
+ const cm=capOf('M'),cp=capOf('P');if(!cm||!cp)return;
  const own=[...new Set($('own').value.split(/[\n,]/).map(w=>w.trim().toLowerCase().slice(0,14)).filter(Boolean))];
  if($('own').value.trim()&&own.length<25){flash('Your own list needs at least 25 different words. It has '+own.length+'.');return}
  const used=new Set(g?g.words:[]);let pool=own.length?own:WORDS.filter(w=>!used.has(w));
  const first=g?other(g.first):'MP'[rnd(2)],n=(g?g.n:0)+1;
- g={n,rev:0,by:me.id,words:shuffle([...pool]).slice(0,25),key:shuffle([...(first.repeat(9)+other(first).repeat(8)+'NNNNNNNK')]).join(''),open:Array(25).fill(false),turn:first,first,clue:null,win:'',why:'',score:g?g.score:{M:0,P:0},log:[TEAM[first]+' crew goes first with 9 crates to find.']};
+ g={n,rev:0,by:me.id,words:shuffle([...pool]).slice(0,25),key:shuffle([...(first.repeat(9)+other(first).repeat(8)+'NNNNNNNK')]).join(''),open:Array(25).fill(false),turn:first,first,caps:{M:cm.id,P:cp.id},clue:null,win:'',why:'',score:g?g.score:{M:0,P:0},log:[TEAM[first]+' crew goes first with 9 crates to find.']};
  store.set('g-'+code,g);send('g',g);$('rules').open=false;draw()}
 function signal(w,num){
  w=w.trim();if(!w||/\s/.test(w))return flash('Send exactly one word.');
@@ -194,40 +247,58 @@ let flashT=0,note='';function flash(m){note=m;clearTimeout(flashT);flashT=setTim
 
 /* ---- drawing ---- */
 let built='';
-const stamp=()=>g.n+':'+g.rev+':',canGuess=()=>g&&!g.win&&g.clue&&me.team===g.turn&&!me.cap&&live();
+const stamp=()=>g.n+':'+g.rev+':',canGuess=()=>g&&!g.win&&g.clue&&me.team===g.turn&&!isCap()&&me.seen!==g.n&&live();
+const replay=(el,c)=>{el.classList.remove(c);void el.offsetWidth;el.classList.add(c)};
+let was=null;
+function finale(){const k=g.key.split('').some((x,i)=>x==='K'&&g.open[i]),t=g.win,el=$('show');
+ el.style.cssText=`--t:${k?'#05070a':`var(--${t})`};--tx:${k?'#ff6f59':t==='M'?'#2a1608':'#fff'}`;
+ const arms=['M120 620C60 400 260 330 160 130c-20-50 60-70 70-10','M390 620c60-160-90-230 0-360 30-50 90-10 50 30','M640 620c-40-200 60-260 10-460-10-60 70-60 65 0','M900 620c-70-150 70-220-10-350-30-50-90-10-50 30','M1130 620c80-200-120-280-30-470 30-60-60-70-70-10'];
+ el.innerHTML=(k?`<svg viewBox="0 0 1200 600" preserveAspectRatio="none" fill="none" stroke-linecap="round">${arms.map((d,i)=>`<path d="${d}" stroke="#6d2868" stroke-width="58" style="animation-delay:${i*70}ms"/><path d="${d}" stroke="#ffb3a0" stroke-width="13" stroke-dasharray="1 34" style="animation-delay:${i*70}ms"/>`).join('')}</svg>`
+  :Array.from({length:60},(_,i)=>`<s style="left:${rnd(100)}%;background:${['var(--t)','#fff','#ff6f59'][i%3]};--x:${rnd(160)-80}px;--r:${rnd(1200)}deg;animation-delay:${rnd(700)}ms"></s>`).join(''))+`<h1>${k?'The kraken wakes':TEAM[t]+' crew wins'}</h1>`;
+ el.hidden=true;void el.offsetWidth;el.hidden=false;if(k)replay($('play'),'shake');clearTimeout(finale.t);finale.t=setTimeout(()=>{el.hidden=true;el.innerHTML=''},3600)}
 function draw(){
  const inRoom=!!relays.length;$('net').hidden=!inRoom||live();$('net').textContent='Connecting to the harbour… moves are paused until you’re back online.';
- if(!inRoom)return;
+ if(!inRoom){$('glow').className='';return}
  for(const id in players)if(Date.now()-players[id].heard>6e5)delete players[id];
- const all=[me,...Object.values(players)],playing=g&&!g.win;
- if(playing&&me.team&&me.cap&&me.seen!==g.n){me.seen=g.n;hello()}
- const spy=g&&(g.win||(me.team&&me.cap)),capOf=t=>all.find(p=>p.team===t&&p.cap&&online(p)),crewOf=t=>all.some(p=>p.team===t&&!p.cap&&online(p));
+ const all=everyone(),play=playing(),cap=isCap();
+ if(play&&cap&&me.seen!==g.n){me.seen=g.n;hello()}
+ const spy=g&&(g.win||cap||(me.team&&me.seen===g.n));
  // board
- if(!g){$('board').innerHTML='';built=''}
- else{if(built!==g.n+g.by+g.words.join()){if(!built||+built.split('|')[0]!==g.n||$('board').children.length!==25)$('board').innerHTML=g.words.map((w,i)=>`<button class="c" data-i="${i}"><span></span><svg aria-hidden="true"><use/></svg><i></i></button>`).join('');if(!built.startsWith(g.n+'|'))$('rules').open=false;built=g.n+'|'}
-  $('board').className=spy&&!g.win?'captain':'';
-  [...$('board').children].forEach((b,i)=>{const show=spy||g.open[i],k=g.key[i],marks=all.filter(p=>p.mark===stamp()+i&&p.team===g.turn);
-   b.className='c'+(show?' '+k:'')+(g.open[i]?' open':'')+(me.mark===stamp()+i?' mine':'');b.children[0].textContent=g.words[i];
-   b.children[1].firstChild.setAttribute('href',show?'#'+k:'');b.children[2].textContent=g.open[i]?'':marks.map(p=>p.name).join(', ');b.disabled=g.open[i]||!canGuess();
-   b.setAttribute('aria-label',g.words[i]+(show?', '+(k==='K'?'kraken':k==='N'?'empty':TEAM[k]):'')+(g.open[i]?', opened':''))})}
+ const bd=$('board');
+ if(!g){bd.innerHTML='';built=''}
+ else{const id=g.n+g.words.join();
+  if(built!==id){const fresh=!built||g.rev===0;bd.innerHTML=g.words.map((w,i)=>`<button class="c" data-i="${i}" style="--i:${i}"><span></span><svg aria-hidden="true"><use/></svg><i></i></button>`).join('');built=id;was=null;$('rules').open=false;
+   if(fresh){bd.classList.add('dealt');clearTimeout(draw.t);draw.t=setTimeout(()=>bd.classList.remove('dealt'),1400)}}
+  bd.classList.toggle('captain',!!spy&&!g.win);
+  [...bd.children].forEach((b,i)=>{const show=spy||g.open[i],k=g.key[i],marks=all.filter(p=>p.mark===stamp()+i&&p.team===g.turn),pop=was&&g.open[i]&&!was.open[i];
+   if(pop)b.dataset.pop=1;
+   b.className='c'+(show?' '+k:'')+(g.open[i]?' open':'')+(me.mark===stamp()+i?' mine':'')+(b.dataset.pop?' pop':'');if(pop)setTimeout(()=>{delete b.dataset.pop;b.classList.remove('pop')},900);
+   b.children[0].textContent=g.words[i];b.children[1].firstChild.setAttribute('href',show?'#'+k:'');b.children[2].textContent=g.open[i]?'':marks.map(p=>p.name).join(', ');b.disabled=g.open[i]||!canGuess();
+   b.setAttribute('aria-label',g.words[i]+(show?', '+(k==='K'?'kraken':k==='N'?'empty':TEAM[k]):'')+(g.open[i]?', opened':''))});
+  if(was&&!was.win&&g.win)finale();if(play&&!$('show').hidden)$('show').hidden=true;
+  was={open:g.open,win:g.win}}
  // status bar
- const ready=['M','P'].every(t=>capOf(t)&&crewOf(t));let s;
- if(!g)s=ready?'Everyone’s aboard. Deal the crates when you’re ready.':'Pick your crews. Each needs a captain and at least one crewmate.';
- else if(g.win)s=`${TEAM[g.win]} crew wins! ${g.why}`;
- else if(!g.clue)s=me.team===g.turn&&me.cap?'Your crew is waiting. Send them a signal.':`${TEAM[g.turn]}: waiting for the captain’s signal.`;
- else s=`${TEAM[g.turn]}: “${g.clue.w}” for ${g.clue.num}`+(g.clue.left<90?`. ${g.clue.left} ${g.clue.left===1?'guess':'guesses'} left`:'. Unlimited guesses');
- $('say').textContent=note||s;$('bar').className=g?(g.win||g.turn):'';
- $('clue').hidden=!(playing&&!g.clue&&me.team===g.turn&&me.cap&&live());
+ const ready=['M','P'].every(t=>capOf(t)&&onCrew(t).some(p=>p!==capOf(t)&&online(p)));let w,s;
+ if(!g){w=ready?'Everyone’s aboard':'Each crew needs a captain and at least one crewmate';s=ready?'Ready to deal':'Pick your crews'}
+ else if(g.win){w=g.why+(ready?' Keep your captains or tap a crewmate to change, then deal.':' Each crew needs a captain and a crewmate for the next round.');s=TEAM[g.win]+' crew wins'}
+ else if(!g.clue){const mine=me.team===g.turn;w=TEAM[g.turn]+(mine&&cap?' crew is waiting for you':' crew’s turn');s=!capOf(g.turn)?'Captain is away. Crew, pick another.':mine&&cap?'Send your signal':'Waiting for the captain’s signal'}
+ else{w=TEAM[g.turn]+' crew is opening crates. '+(g.clue.left<90?`${g.clue.left} ${g.clue.left===1?'guess':'guesses'} left`:'Unlimited guesses');s=`${g.clue.w} · ${g.clue.num}`}
+ if(note){w='Hold on';s=note}
+ $('who').textContent=w;if($('say').textContent!==s){$('say').textContent=s;replay($('say'),'swap')}
+ $('bar').className=$('glow').className=g?(g.win||g.turn):'';
+ $('clue').hidden=!(play&&!g.clue&&me.team===g.turn&&cap&&live());
  const pick=canGuess()&&me.mark.startsWith(stamp())?+me.mark.split(':')[2]:-1;
  $('open').hidden=pick<0;if(pick>=0){$('open').textContent='Open '+g.words[pick];$('open').dataset.i=pick}
  $('pass').hidden=!(canGuess()&&g.clue.made);
- $('deal').hidden=playing;$('deal').disabled=!ready||!live();$('deal').textContent=g?'Deal the next round':'Deal the crates';
+ $('deal').hidden=play;$('deal').disabled=!ready||!live();$('deal').textContent=g?'Deal the next round':'Deal the crates';
+ $('play').classList.toggle('picking',!play);
  // crews
- const li=p=>`<li class="${online(p)?'':'off'}">${esc(p.name)}${p.cap&&p.team?' (captain)':''}${p.id===me.id?' (you)':''}${online(p)?'':' (away)'}</li>`;
- const locked=playing&&me.seen===g.n;
- for(const t of['M','P']){const c=capOf(t),html=`<h2><span>${TEAM[t]} crew</span><span>${g?(g.win?g.score[t]+' won':left(t)+' left'):''}</span></h2><ul>${all.filter(p=>p.team===t).sort((a,b)=>b.cap-a.cap).map(li).join('')||'<li class="off">Nobody yet</li>'}</ul><div class="row">${(me.team!==t||me.cap)&&!locked?`<button class="q" data-t="${t}">Join crew</button>`:''}${!c&&(!locked||me.team===t)?`<button class="q" data-t="${t}" data-cap="1">Be captain</button>`:''}</div>`;
-  if($('t'+t)._h!==html)$('t'+t).innerHTML=$('t'+t)._h=html}
- const w=all.filter(p=>!p.team);$('watch').innerHTML=w.length?`<h2>On the pier</h2><ul>${w.map(li).join('')}</ul>`:'';
+ const li=(p,c,btn)=>`<li class="who${online(p)?'':' off'}"><em>${c?'<svg class="hat" aria-hidden="true"><use href="#hat"/></svg>':esc([...p.name][0].toUpperCase())}</em><span>${esc(p.name)}${p===me?' (you)':''}${c?'<small>Captain</small>':''}${online(p)?'':'<small>Away</small>'}</span>${btn||''}</li>`;
+ const locked=play&&me.seen===g.n;
+ for(const t of['M','P']){const c=capOf(t),can=me.team===t&&(!play||!c),tot=g?g.key.split(t).length-1:0,el=$('t'+t);
+  const html=`<h2>${TEAM[t]}<b>${g?(g.win?'':left(t)+' left'):''}</b></h2>${g?`<div class="pips" aria-hidden="true">${Array.from({length:tot},(_,i)=>`<u class="${i<tot-left(t)?'y':''}"></u>`).join('')}</div><p>${g.score[t]} ${g.score[t]===1?'round':'rounds'} won</p>`:''}<ul>${onCrew(t).sort((a,b)=>(b===c)-(a===c)||(a.id<b.id?-1:1)).map(p=>li(p,p===c,can&&p!==c&&online(p)?`<button class="q" data-pick="${esc(p.id)}">${p===me?'Be captain':'Make captain'}</button>`:'')).join('')||'<li class="off">Nobody yet</li>'}</ul>${me.team!==t&&!locked?`<button class="q" data-join="${t}">Join crew</button>`:''}`;
+  el.classList.toggle('on',play&&g.turn===t);if(el._h!==html)el.innerHTML=el._h=html}
+ const idle=all.filter(p=>!p.team);$('watch').innerHTML=idle.length?`<h2>On the pier</h2><ul>${idle.map(p=>li(p)).join('')}</ul>`:'';
  $('log').innerHTML=g?g.log.slice().reverse().map(l=>`<li>${esc(l)}</li>`).join(''):'<li class="off">Nothing yet</li>'}
 
 /* ---- events ---- */
@@ -239,11 +310,11 @@ $('enter').onsubmit=e=>{e.preventDefault();enter($('join').value)};
 $('create').onclick=()=>enter(Array.from({length:8},()=>ALPHA[rnd(31)]).join(''));
 $('leave').onclick=leave;
 $('copy').onclick=async()=>{const t=location.protocol==='file:'?code:location.href;try{await navigator.clipboard.writeText(t);$('copy').textContent='Copied'}catch{flash('Share this: '+t)}setTimeout(()=>$('copy').textContent='Copy invite',2000)};
-$('side').onclick=e=>{const b=e.target.closest('[data-t]');if(b)patch({team:b.dataset.t,cap:!!b.dataset.cap,mark:''})};
+$('play').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.join)patch({team:b.dataset.join,pick:null,mark:''});else if(b.dataset.pick)choose(b.dataset.pick)};
 $('board').onclick=e=>{const b=e.target.closest('.c');if(b&&canGuess()){const m=stamp()+b.dataset.i;patch({mark:me.mark===m?'':m})}};
 $('open').onclick=()=>{const i=+$('open').dataset.i;if(canGuess()&&!g.open[i])reveal(i)};
 $('pass').onclick=()=>{if(canGuess()&&g.clue.made)commit(say(`${me.name} ends the turn.`,{turn:other(g.turn),clue:null}))};
-$('clue').onsubmit=e=>{e.preventDefault();if(g&&!g.win&&!g.clue&&me.cap&&me.team===g.turn&&live())signal($('word').value,$('num').value)};
+$('clue').onsubmit=e=>{e.preventDefault();if(g&&!g.win&&!g.clue&&isCap()&&me.team===g.turn&&live())signal($('word').value,$('num').value)};
 $('deal').onclick=()=>{if(!g||g.win)deal()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&relays.length)hello()});
 }
