@@ -46,6 +46,7 @@ header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14p
 #bar .row{margin-top:10px}#bar .row:not(:has(>:not([hidden]))){display:none}#pass{margin-left:auto}
 #bar button{background:var(--tar);color:var(--bone)}#bar button:not(:disabled):hover{background:var(--bone);color:var(--tar)}
 #clue{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}#clue input{flex:3 1 150px;width:auto}#clue select{flex:1 1 90px;width:auto}
+#smug{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}#smug label{flex:1 0 100%}#smug input{flex:1 1 150px;width:auto;max-width:300px}
 /* one sea chart, scale bars round the edge */
 #table{position:relative;padding:11px;background:repeating-linear-gradient(90deg,var(--tar) 0 5%,var(--bone) 5% 10%);box-shadow:inset 0 0 0 2px var(--bone)}
 #chart{position:absolute;inset:11px;width:calc(100% - 22px);height:calc(100% - 22px);background:var(--bone)}
@@ -133,12 +134,14 @@ textarea{min-height:90px;margin-top:8px}
 <div class="play" id="play"><section class="crew" id="tM" style="--t:var(--M)"></section>
 <div id="mid"><div id="verdict" role="status" hidden></div><div id="taunt" aria-hidden="true" hidden></div><div id="bar"><div aria-live="polite"><div id="who"></div><div id="say"></div></div>
 <form id="clue" hidden><input id="word" aria-label="One-word signal" placeholder="One-word signal" maxlength="24" autocomplete="off"><select id="num" aria-label="Number of crates"></select><button>Send signal</button></form>
+<form id="smug" hidden><label for="mine" id="smugsay"></label><input id="mine" placeholder="Your secret word" maxlength="14" autocomplete="off"><button id="smugbtn">Smuggle it in</button></form>
 <div class="row"><button id="open" hidden></button><button id="pass" hidden>End our turn</button><button id="deal" hidden></button></div></div>
 <div id="table"><svg id="chart" viewBox="0 0 1000 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div id="board"></div></div></div>
 <section class="crew" id="tP" style="--t:var(--P);--tx:#f3e9d2"></section></div>
 <div id="more"><div><details id="rules" open><summary>How to play</summary>
 <p>Pick a crew. Each crew chooses one captain, and only captains see who owns each crate. On your turn, your captain sends one word and a number: how many crates the word points to.</p>
 <p>The crew talks it over, taps crates to suggest them, then opens one. Your own crate: keep going, up to one more than the number. An empty or rival crate ends your turn. Open the kraken and you lose on the spot. First crew to have all its crates opened wins. Between rounds, anyone can tap a crewmate to make them the next captain.</p>
+<p>Before each deal, every player can smuggle one word of their own onto the chart. It stays secret until the crates are dealt.</p>
 <p>A signal must be about meaning, a single word, and not a word showing on the dock. Choose 0 or "any" for unlimited guesses.</p></details><details><summary>Use your own words</summary><label for="own">At least 25 words, separated by commas or new lines. Used when you deal the next round.</label><textarea id="own"></textarea></details></div><section class="crew"><div id="watch"></div><h2>Ship’s log</h2><ul id="log"></ul></section></div>
 </main><div id="show" aria-hidden="true" hidden></div>
 <script>
@@ -177,13 +180,14 @@ class Relay{
 /* ---- room: each player owns their own record; the game is one versioned record ---- */
 let me=null,g=null,code='',base='',key=null,relays=[],players={},timer=0,rxq=Promise.resolve(),txq=Promise.resolve(),fix=0;
 const newer=(a,b)=>!b||a.n>b.n||(a.n===b.n&&(a.rev>b.rev||(a.rev===b.rev&&a.by>b.by)));
+const clean=w=>w.replace(/\s+/g,' ').trim().toLowerCase().slice(0,14).trim();
 const valid=x=>x&&Number.isInteger(x.n)&&Number.isInteger(x.rev)&&typeof x.by==='string'&&Array.isArray(x.words)&&x.words.length===25&&/^[MPNK]{25}$/.test(x.key)&&Array.isArray(x.open)&&x.open.length===25&&TEAM[x.turn]&&Array.isArray(x.log)&&x.score;
 function send(path,obj){txq=txq.then(async()=>{let out=new Uint8Array(0);if(obj){const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify(obj))));out=new Uint8Array(12+c.length);out.set(iv);out.set(c,12)}relays.forEach(r=>r.send(base+path,out))}).catch(console.error)}
 function receive(topic,bytes){const path=topic.slice(base.length);rxq=rxq.then(async()=>{
  if(!bytes.length){if(path.startsWith('p/')&&path.slice(2)!==me.id){delete players[path.slice(2)];draw()}return}
  let x;try{x=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12))))}catch{return}
  if(path==='g'){if(!valid(x))return;if(newer(x,g)){g=x;store.set('g-'+code,g)}else if(newer(g,x)){clearTimeout(fix);fix=setTimeout(()=>send('g',g),300+rnd(1200))}}
- else if(path==='p/'+x.id&&x.id!==me.id&&typeof x.name==='string'){const old=players[x.id];if(!old||x.t>=old.t)players[x.id]={...x,team:TEAM[x.team]?x.team:'',pick:x.pick&&typeof x.pick.who==='string'&&Number.isInteger(x.pick.at)?x.pick:null,heard:old&&x.t===old.t?old.heard:Math.min(Date.now(),Date.now()-x.t>90000?x.t:Date.now())}}
+ else if(path==='p/'+x.id&&x.id!==me.id&&typeof x.name==='string'){const old=players[x.id];if(!old||x.t>=old.t)players[x.id]={...x,team:TEAM[x.team]?x.team:'',pick:x.pick&&typeof x.pick.who==='string'&&Number.isInteger(x.pick.at)?x.pick:null,word:x.word&&typeof x.word.w==='string'&&clean(x.word.w)?{w:clean(x.word.w),n:x.word.n}:null,heard:old&&x.t===old.t?old.heard:Math.min(Date.now(),Date.now()-x.t>90000?x.t:Date.now())}}
  draw()}).catch(console.error)}
 const online=p=>p.id===me.id||Date.now()-p.heard<70000;
 function hello(){me.t=Date.now();store.set('me-'+code,me);send('p/'+me.id,me)}
@@ -200,7 +204,7 @@ async function enter(c){
  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode('kraken-cargo-v1'),iterations:150000},raw,384));
  key=await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-GCM',false,['encrypt','decrypt']);
  base='krakencargo/'+[...bits.slice(32)].map(b=>b.toString(16).padStart(2,'0')).join('')+'/';
- const old=store.get('me-'+code);me={id:Array.from({length:12},()=>ALPHA[rnd(31)]).join(''),team:'',pick:null,mark:'',seen:0,...old,name};
+ const old=store.get('me-'+code);me={id:Array.from({length:12},()=>ALPHA[rnd(31)]).join(''),team:'',pick:null,word:null,mark:'',seen:0,...old,name};
  players={};built='';was=null;g=store.get('g-'+code);if(!valid(g))g=null;
  history.replaceState(null,'','#'+code);$('home').hidden=true;$('game').hidden=false;$('code').textContent=code.slice(0,4)+'-'+code.slice(4);
  relays=RELAYS.map(u=>new Relay(u,base+'#',()=>{if(live()){hello();if(g)send('g',g)}draw()},receive));
@@ -217,6 +221,8 @@ function choose(id){const p=onCrew(me.team).find(p=>p.id===id);if(!me.team||!p||
  if(playing()){if(!capOf(me.team))commit(say(`${p.name} takes over as ${TEAM[me.team]} captain.`,{caps:{...g.caps,[me.team]:id}}))}
  else patch({pick:{who:id,n:g?g.n:0,at:1+Math.max(0,...everyone().map(p=>p.pick?p.pick.at:0))}})}
 
+const hasWord=p=>!!p.word&&p.word.n===(g?g.n:0);
+
 /* ---- rules ---- */
 const left=t=>g.key.split('').filter((k,i)=>k===t&&!g.open[i]).length;
 const say=(text,o={})=>({log:[...g.log,text].slice(-60),...o});
@@ -224,9 +230,10 @@ function deal(){
  const cm=capOf('M'),cp=capOf('P');if(!cm||!cp)return;
  const own=[...new Set($('own').value.split(/[\n,]/).map(w=>w.trim().toLowerCase().slice(0,14)).filter(Boolean))];
  if($('own').value.trim()&&own.length<25){flash('Your own list needs at least 25 different words. It has '+own.length+'.');return}
- const used=new Set(g?g.words:[]);let pool=own.length?own:WORDS.filter(w=>!used.has(w));
+ const used=new Set(g?g.words:[]);const extra=shuffle([...new Set(everyone().filter(p=>online(p)&&hasWord(p)).map(p=>p.word.w))]).slice(0,25);
+ const pool=(own.length?own:WORDS.filter(w=>!used.has(w))).filter(w=>!extra.includes(w));
  const first=g?other(g.first):'MP'[rnd(2)],n=(g?g.n:0)+1;
- g={n,rev:0,by:me.id,words:shuffle([...pool]).slice(0,25),key:shuffle([...(first.repeat(9)+other(first).repeat(8)+'NNNNNNNK')]).join(''),open:Array(25).fill(false),turn:first,first,caps:{M:cm.id,P:cp.id},clue:null,win:'',why:'',score:g?g.score:{M:0,P:0},log:[TEAM[first]+' crew goes first with 9 crates to find.']};
+ g={n,rev:0,by:me.id,words:shuffle([...extra,...shuffle(pool)].slice(0,25)),key:shuffle([...(first.repeat(9)+other(first).repeat(8)+'NNNNNNNK')]).join(''),open:Array(25).fill(false),turn:first,first,caps:{M:cm.id,P:cp.id},clue:null,win:'',why:'',score:g?g.score:{M:0,P:0},log:[TEAM[first]+' crew goes first with 9 crates to find.',...(extra.length?[`${extra.length} smuggled ${extra.length===1?'word is':'words are'} on the chart.`]:[])]};
  store.set('g-'+code,g);send('g',g);$('rules').open=false;draw()}
 function signal(w,num){
  w=w.trim();if(!w||/\s/.test(w))return flash('Send exactly one word.');
@@ -274,7 +281,7 @@ const tally=n=>{let d='';for(let i=0;i<n;i++){const x=Math.floor(i/5)*42+4;d+=i%
 /* ---- drawing ---- */
 let built='';
 const stamp=()=>g.n+':'+g.rev+':',canGuess=()=>g&&!g.win&&g.clue&&me.team===g.turn&&!isCap()&&me.seen!==g.n&&live();
-const fit=()=>{for(const b of $('board').children){const w=b.children[1];w.style.scale=Math.min(1,(b.clientWidth-5)/(w.offsetWidth||1))+' 1'}};
+const fit=()=>{for(const b of $('board').children){const w=b.children[1];const r=Math.min(1,(b.clientWidth-5)/(w.offsetWidth||1));w.style.scale=r+' '+Math.min(1,r/.72)}};
 addEventListener('resize',()=>fit());if(document.fonts){document.fonts.ready.then(fit);document.fonts.addEventListener('loadingdone',fit)}
 const replay=(el,c)=>{el.classList.remove(c);void el.offsetWidth;el.classList.add(c)};
 let was=null;
@@ -333,10 +340,11 @@ function draw(){
  const pick=canGuess()&&me.mark.startsWith(stamp())?+me.mark.split(':')[2]:-1;
  $('open').hidden=pick<0;if(pick>=0){$('open').textContent='Open '+g.words[pick];$('open').dataset.i=pick}
  $('pass').hidden=!(canGuess()&&g.clue.made);
+ $('smug').hidden=play;if(!play){const here=all.filter(online),n=here.filter(hasWord).length;$('smugsay').textContent=(hasWord(me)?`“${me.word.w}” is stowed away for the next deal.`:'Smuggle one word of your own onto the chart.')+` ${n} of ${here.length} ${here.length===1?'player has':'players have'} added one.`;$('smugbtn').textContent=hasWord(me)?'Swap it':'Smuggle it in'}
  $('deal').hidden=play;$('deal').disabled=!ready||!live();$('deal').textContent=g?'Deal the next round':'Deal the crates';
  $('play').classList.toggle('picking',!play);
  // crews
- const li=(p,c,btn)=>`<li class="who${online(p)?'':' off'}"><span>${esc(p.name)}</span>${p===me?'<small>You</small>':''}${c?'<small class="cap">Captain</small>':''}${online(p)?'':'<small>Away</small>'}${btn||''}</li>`;
+ const li=(p,c,btn)=>`<li class="who${online(p)?'':' off'}"><span>${esc(p.name)}</span>${p===me?'<small>You</small>':''}${c?'<small class="cap">Captain</small>':''}${online(p)?'':'<small>Away</small>'}${!play&&hasWord(p)?'<small>Word in</small>':''}${btn||''}</li>`;
  const locked=play&&me.seen===g.n;
  for(const t of['M','P']){const c=capOf(t),can=me.team===t&&(!play||!c),tot=g?g.key.split(t).length-1:0,el=$('t'+t);
   const html=`<h2>${TEAM[t]}<b>${g?(g.win?'':left(t)+' left'):''}</b></h2>${g?`<div class="tally"><span>${tot-left(t)} of ${tot} found</span>${tally(tot-left(t))}</div><div class="tally"><span>Rounds won</span><span>${g.score[t]}</span></div>`:''}<ul>${onCrew(t).sort((a,b)=>(b===c)-(a===c)||(a.id<b.id?-1:1)).map(p=>li(p,p===c,can&&p!==c&&online(p)?`<button class="q" data-pick="${esc(p.id)}">${p===me?'Be captain':'Make captain'}</button>`:'')).join('')||'<li class="off">Nobody yet</li>'}</ul>${me.team!==t&&!locked?`<button class="q" data-join="${t}">Join crew</button>`:''}`;
@@ -358,6 +366,7 @@ $('board').onclick=e=>{const b=e.target.closest('.c');if(b&&canGuess()){const m=
 $('open').onclick=()=>{const i=+$('open').dataset.i;if(canGuess()&&!g.open[i])reveal(i)};
 $('pass').onclick=()=>{if(canGuess()&&g.clue.made)commit(say(`${me.name} ends the turn.`,{turn:other(g.turn),clue:null}))};
 $('clue').onsubmit=e=>{e.preventDefault();if(g&&!g.win&&!g.clue&&isCap()&&me.team===g.turn&&live())signal($('word').value,$('num').value)};
+$('smug').onsubmit=e=>{e.preventDefault();if(playing())return;const w=clean($('mine').value);if(!w)return flash('Type a word to smuggle in.');$('mine').value='';patch({word:{w,n:g?g.n:0}})};
 $('deal').onclick=()=>{if(!g||g.win)deal()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&relays.length)hello()});
 }
